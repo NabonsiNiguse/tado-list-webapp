@@ -1,0 +1,258 @@
+{% extends "myp/base.html" %}
+{% load humanize %}
+
+{% block title %}Team Members | Task Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Team Members</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+            <i class="fas fa-plus me-2"></i>Add Member
+        </button>
+    </div>
+
+    <div class="row">
+        <!-- Left Sidebar: Statistics & Filters -->
+        <div class="col-md-3">
+            <!-- Team Statistics -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Team Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Total Members</span>
+                        <span class="badge bg-primary rounded-pill">{{ team_members|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Active Members</span>
+                        <span class="badge bg-success rounded-pill">{{ active_members }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Pending Invites</span>
+                        <span class="badge bg-warning rounded-pill">{{ pending_invites }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Teams</span>
+                        <span class="badge bg-info rounded-pill">{{ teams_count }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Members -->
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">Filter Members</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select class="form-select" id="roleFilter">
+                            <option value="">All Roles</option>
+                            <option value="admin">Administrator</option>
+                            <option value="manager">Manager</option>
+                            <option value="member">Member</option>
+                            <option value="guest">Guest</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" id="departmentFilter">
+                            <option value="">All Departments</option>
+                            <option value="development">Development</option>
+                            <option value="design">Design</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="sales">Sales</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-outline-secondary w-100" id="resetFilters">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Members Table -->
+        <div class="col-md-9">
+            <div class="card shadow">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">All Team Members</h6>
+                    <div class="d-flex">
+                        <div class="input-group input-group-sm me-2" style="width: 250px;">
+                            <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" placeholder="Search members..." id="searchMembers">
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" 
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-sort me-1"></i>Sort By
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-sort="name">Name</a></li>
+                                <li><a class="dropdown-item" href="#" data-sort="role">Role</a></li>
+                                <li><a class="dropdown-item" href="#" data-sort="joined">Date Joined</a></li>
+                                <li><a class="dropdown-item" href="#" data-sort="activity">Last Activity</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="membersTable">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Last Activity</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for member in team_members %}
+                                <tr data-role="{{ member.role }}" data-status="{{ member.status }}" data-department="{{ member.department }}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if member.profile.avatar %}
+                                                <img src="{{ member.profile.avatar.url }}" alt="{{ member.name }}" class="rounded-circle me-3" width="40" height="40">
+                                            {% else %}
+                                                <img src="https://ui-avatars.com/api/?name={{ member.name|urlencode }}&background=random&size=40" 
+                                                     alt="{{ member.name }}" class="rounded-circle me-3" width="40" height="40">
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ member.name }}</h6>
+                                                <small class="text-muted">{{ member.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ member.role_color|default:'secondary' }}">
+                                            {{ member.role_name|default:member.role|capfirst }}
+                                        </span>
+                                    </td>
+                                    <td>{{ member.department|default:"-"|capfirst }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ member.status_color|default:'secondary' }}">
+                                            <i class="fas fa-circle me-1 small"></i>{{ member.status|default:"unknown"|capfirst }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if member.last_activity %}
+                                            <small class="text-muted">{{ member.last_activity|timesince }} ago</small>
+                                        {% else %}
+                                            <small class="text-muted">N/A</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View Profile">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Remove">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">
+                                        <div class="py-5">
+                                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                            <h5 class="text-muted">No team members found</h5>
+                                            <p class="text-muted">Add your first team member to get started.</p>
+                                            <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                                                <i class="fas fa-plus me-2"></i>Add Member
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if team_members %}
+                    <nav aria-label="Team members pagination">
+                        <ul class="pagination justify-content-center mb-0">
+                            <li class="page-item disabled">
+                                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+                            </li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item">
+                                <a class="page-link" href="#">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Bootstrap tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+
+    // Filtering logic
+    const roleFilter = document.getElementById('roleFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const departmentFilter = document.getElementById('departmentFilter');
+    const searchInput = document.getElementById('searchMembers');
+    const resetButton = document.getElementById('resetFilters');
+    const tableRows = document.querySelectorAll('#membersTable tbody tr');
+
+    function filterTable() {
+        const roleVal = roleFilter.value;
+        const statusVal = statusFilter.value;
+        const deptVal = departmentFilter.value;
+        const searchVal = searchInput.value.toLowerCase();
+
+        tableRows.forEach(row => {
+            const role = row.getAttribute('data-role');
+            const status = row.getAttribute('data-status');
+            const dept = row.getAttribute('data-department');
+            const name = row.querySelector('h6').textContent.toLowerCase();
+            const email = row.querySelector('small').textContent.toLowerCase();
+
+            const show = (!roleVal || role === roleVal) &&
+                         (!statusVal || status === statusVal) &&
+                         (!deptVal || dept === deptVal) &&
+                         (!searchVal || name.includes(searchVal) || email.includes(searchVal));
+
+            row.style.display = show ? '' : 'none';
+        });
+    }
+
+    [roleFilter, statusFilter, departmentFilter].forEach(el => el.addEventListener('change', filterTable));
+    searchInput.addEventListener('input', filterTable);
+    resetButton.addEventListener('click', () => {
+        roleFilter.value = '';
+        statusFilter.value = '';
+        departmentFilter.value = '';
+        searchInput.value = '';
+        filterTable();
+    });
+});
+</script>
+{% endblock %}

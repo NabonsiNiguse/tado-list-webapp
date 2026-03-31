@@ -1,0 +1,367 @@
+{% extends "myp/base.html" %}
+{% load static %}
+
+{% block title %}Add New Task - TaskFlow Pro{% endblock %}
+
+{% block extra_css %}
+<style>
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .priority-option {
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .priority-option:hover {
+        border-color: #4e73df;
+    }
+    
+    .priority-option.active {
+        border-color: #4e73df;
+        background-color: #f8f9fc;
+    }
+    
+    .voice-recorder {
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .voice-recorder:hover {
+        border-color: #4e73df;
+        background-color: #f8f9fc;
+    }
+    
+    .voice-recorder.recording {
+        border-color: #e74a3b;
+        background-color: #fdf2f2;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .file-upload-area:hover {
+        border-color: #4e73df;
+        background-color: #f8f9fc;
+    }
+    
+    .file-preview {
+        max-width: 100px;
+        max-height: 100px;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h4 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Add New Task
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="taskForm">
+                        {% csrf_token %}
+                        
+                        <!-- Basic Information -->
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <div class="form-group">
+                                    <label for="title" class="form-label">
+                                        <i class="fas fa-heading me-2"></i>Task Title *
+                                    </label>
+                                    <input type="text" class="form-control" id="title" name="title" 
+                                           required placeholder="Enter task title">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="priority" class="form-label">
+                                        <i class="fas fa-flag me-2"></i>Priority
+                                    </label>
+                                    <select class="form-control" id="priority" name="priority">
+                                        <option value="low">🔵 Low Priority</option>
+                                        <option value="medium" selected>🟡 Medium Priority</option>
+                                        <option value="high">🟠 High Priority</option>
+                                        <option value="urgent">🔴 Urgent</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="form-group mb-4">
+                            <label for="description" class="form-label">
+                                <i class="fas fa-align-left me-2"></i>Description
+                            </label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="4" placeholder="Describe your task..."></textarea>
+                        </div>
+                        
+                        <!-- Date & Time -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="due_date" class="form-label">
+                                        <i class="far fa-calendar me-2"></i>Due Date
+                                    </label>
+                                    <input type="datetime-local" class="form-control" id="due_date" name="due_date">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="alarm" class="form-label">
+                                        <i class="fas fa-bell me-2"></i>Set Alarm
+                                    </label>
+                                    <input type="datetime-local" class="form-control" id="alarm" name="alarm">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- File Attachment -->
+                        <div class="form-group mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-paperclip me-2"></i>File Attachment
+                            </label>
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <h5>Click to upload files</h5>
+                                <p class="text-muted">or drag and drop</p>
+                                <input type="file" id="attachment" name="attachment" 
+                                       style="display: none;" accept=".pdf,.doc,.docx,.jpg,.png,.zip">
+                                <div id="filePreview" class="mt-3" style="display: none;"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Voice Note -->
+                        <div class="form-group mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-microphone me-2"></i>Voice Note
+                            </label>
+                            <div class="voice-recorder" id="voiceRecorder">
+                                <i class="fas fa-microphone fa-2x text-muted mb-3"></i>
+                                <h5>Click to record voice note</h5>
+                                <p class="text-muted">Maximum 5 minutes</p>
+                                <div id="recordingControls" style="display: none;">
+                                    <div class="d-flex justify-content-center align-items-center gap-3">
+                                        <button type="button" class="btn btn-danger btn-sm" id="stopRecording">
+                                            <i class="fas fa-stop"></i> Stop
+                                        </button>
+                                        <span id="recordingTimer">00:00</span>
+                                    </div>
+                                </div>
+                                <audio id="recordedAudio" controls style="display: none;" class="mt-3"></audio>
+                                <input type="hidden" id="voice_note" name="voice_note">
+                            </div>
+                        </div>
+                        
+                        <!-- Additional Options -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="category" class="form-label">
+                                        <i class="fas fa-tag me-2"></i>Category
+                                    </label>
+                                    <select class="form-control" id="category" name="category">
+                                        <option value="">Select Category</option>
+                                        <option value="work">💼 Work</option>
+                                        <option value="personal">👤 Personal</option>
+                                        <option value="shopping">🛒 Shopping</option>
+                                        <option value="health">🏥 Health</option>
+                                        <option value="education">📚 Education</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="tags" class="form-label">
+                                        <i class="fas fa-hashtag me-2"></i>Tags
+                                    </label>
+                                    <input type="text" class="form-control" id="tags" name="tags" 
+                                           placeholder="Enter tags separated by commas">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'task_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Tasks
+                            </a>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Save Task
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" id="saveAndAddAnother">
+                                    <i class="fas fa-plus me-2"></i>Save & Add Another
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // File upload handling
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('attachment');
+    const filePreview = document.getElementById('filePreview');
+    
+    fileUploadArea.addEventListener('click', () => fileInput.click());
+    fileUploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileUploadArea.style.borderColor = '#4e73df';
+        fileUploadArea.style.backgroundColor = '#f8f9fc';
+    });
+    fileUploadArea.addEventListener('dragleave', () => {
+        fileUploadArea.style.borderColor = '#dee2e6';
+        fileUploadArea.style.backgroundColor = '';
+    });
+    fileUploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect(e.dataTransfer.files[0]);
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+    
+    function handleFileSelect(file) {
+        if (file) {
+            filePreview.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-file fa-2x text-primary me-3"></i>
+                    <div>
+                        <strong>${file.name}</strong>
+                        <br><small>${(file.size / 1024).toFixed(2)} KB</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" 
+                            onclick="clearFile()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            filePreview.style.display = 'block';
+        }
+    }
+    
+    window.clearFile = function() {
+        fileInput.value = '';
+        filePreview.style.display = 'none';
+        filePreview.innerHTML = '';
+    };
+    
+    // Voice recording functionality
+    const voiceRecorder = document.getElementById('voiceRecorder');
+    const recordingControls = document.getElementById('recordingControls');
+    const recordedAudio = document.getElementById('recordedAudio');
+    const stopRecordingBtn = document.getElementById('stopRecording');
+    const recordingTimer = document.getElementById('recordingTimer');
+    const voiceNoteInput = document.getElementById('voice_note');
+    
+    let mediaRecorder;
+    let audioChunks = [];
+    let recordingInterval;
+    let seconds = 0;
+    
+    voiceRecorder.addEventListener('click', startRecording);
+    stopRecordingBtn.addEventListener('click', stopRecording);
+    
+    async function startRecording() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            
+            mediaRecorder.ondataavailable = (event) => {
+                audioChunks.push(event.data);
+            };
+            
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                recordedAudio.src = audioUrl;
+                recordedAudio.style.display = 'block';
+                
+                // Convert blob to base64 for form submission
+                const reader = new FileReader();
+                reader.readAsDataURL(audioBlob);
+                reader.onloadend = function() {
+                    voiceNoteInput.value = reader.result;
+                };
+            };
+            
+            mediaRecorder.start();
+            voiceRecorder.classList.add('recording');
+            recordingControls.style.display = 'block';
+            voiceRecorder.innerHTML = `
+                <i class="fas fa-microphone fa-2x text-danger mb-3"></i>
+                <h5>Recording...</h5>
+            `;
+            voiceRecorder.appendChild(recordingControls);
+            voiceRecorder.appendChild(recordedAudio);
+            
+            // Start timer
+            seconds = 0;
+            recordingInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                recordingTimer.textContent = `${mins}:${secs}`;
+            }, 1000);
+            
+        } catch (error) {
+            alert('Error accessing microphone: ' + error.message);
+        }
+    }
+    
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+            clearInterval(recordingInterval);
+            voiceRecorder.classList.remove('recording');
+        }
+    }
+    
+    // Save and add another
+    document.getElementById('saveAndAddAnother').addEventListener('click', function() {
+        document.getElementById('taskForm').action = "{% url 'add_task' %}?add_another=true";
+        document.getElementById('taskForm').submit();
+    });
+});
+</script>
+{% endblock %}

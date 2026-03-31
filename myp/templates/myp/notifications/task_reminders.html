@@ -1,0 +1,188 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Task Reminders - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Task Reminders</h1>
+    <a href="{% url 'add_task' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Add New Task
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Overdue Tasks -->
+        {% if overdue_tasks %}
+        <div class="card shadow mb-4 border-left-danger">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-danger">
+                    <i class="fas fa-exclamation-triangle me-1"></i> Overdue Tasks
+                </h6>
+            </div>
+            <div class="card-body">
+                {% for task in overdue_tasks %}
+                <div class="mb-3 task-priority-{{ task.priority }}">
+                    <div class="card">
+                        <div class="card-body py-2">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="d-flex justify-content-between">
+                                        <div class="text-xs font-weight-bold text-{{ task.priority }} text-uppercase mb-1">
+                                            {{ task.get_priority_display }}
+                                        </div>
+                                        <div class="text-xs text-danger">
+                                            Overdue by {{ task.due_date|timesince }}
+                                        </div>
+                                    </div>
+                                    <div class="h6 mb-0 font-weight-bold text-gray-800">{{ task.title }}</div>
+                                    <div class="text-xs text-gray-500">
+                                        Due: {{ task.due_date|date:"M d, Y" }} • 
+                                        Assigned to: 
+                                        {% if task.assigned_to.all %}
+                                            {% for user in task.assigned_to.all %}
+                                            <span class="badge badge-light">{{ user.username }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            Not assigned
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="{% url 'edit_task' task.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Upcoming Tasks -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Upcoming Tasks</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                        <a class="dropdown-item" href="{% url 'task_list' %}">View All Tasks</a>
+                        <a class="dropdown-item" href="{% url 'my_tasks' %}">View My Tasks</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">Reminder Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                {% for task in upcoming_tasks %}
+                <div class="mb-3 task-priority-{{ task.priority }}">
+                    <div class="card">
+                        <div class="card-body py-2">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-{{ task.priority }} text-uppercase mb-1">
+                                        {{ task.get_priority_display }}
+                                    </div>
+                                    <div class="h6 mb-0 font-weight-bold text-gray-800">{{ task.title }}</div>
+                                    <div class="text-xs text-gray-500">
+                                        Due: {{ task.due_date|date:"M d, Y" }} • 
+                                        {% if task.days_until_due == 0 %}
+                                        <span class="text-warning">Due today</span>
+                                        {% else %}
+                                        Due in {{ task.days_until_due }} day{{ task.days_until_due|pluralize }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <a href="{% url 'edit_task' task.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4">
+                    <i class="fas fa-check-circle fa-3x text-gray-300"></i>
+                    <h5 class="text-gray-500 mt-3">No Upcoming Tasks</h5>
+                    <p class="text-gray-500">You're all caught up with your tasks!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Task Notifications -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Task Notifications</h6>
+            </div>
+            <div class="card-body">
+                {% for notification in notifications %}
+                <div class="mb-3">
+                    <div class="text-xs text-muted">{{ notification.created_at|timesince }} ago</div>
+                    <div class="h6 mb-0">{{ notification.message }}</div>
+                    <div class="text-xs">
+                        <a href="{% url 'mark_as_read' notification.id %}" class="text-success">Mark as read</a> • 
+                        <a href="{% url 'delete_notification' notification.id %}" class="text-danger">Delete</a>
+                    </div>
+                </div>
+                {% if not forloop.last %}<hr>{% endif %}
+                {% empty %}
+                <div class="text-center py-2">
+                    <i class="fas fa-bell-slash fa-2x text-gray-300"></i>
+                    <p class="text-gray-500 mt-2">No task notifications</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Task Overview</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Overdue Tasks</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ overdue_tasks|length }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Upcoming Tasks</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ upcoming_tasks|length }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Tasks</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ upcoming_tasks|length|add:overdue_tasks|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'add_task' %}" class="btn btn-primary btn-block mb-2">
+                    <i class="fas fa-plus me-1"></i> Add New Task
+                </a>
+                <a href="{% url 'my_tasks' %}" class="btn btn-info btn-block mb-2">
+                    <i class="fas fa-user-check me-1"></i> View My Tasks
+                </a>
+                <a href="{% url 'task_list' %}" class="btn btn-secondary btn-block mb-2">
+                    <i class="fas fa-list me-1"></i> View All Tasks
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

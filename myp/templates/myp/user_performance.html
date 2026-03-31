@@ -1,0 +1,224 @@
+{% extends "myp/base.html" %}
+{% load humanize %}
+
+{% block title %}My Performance | Task Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-md-4">
+            <!-- Performance Summary -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Performance Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Total Tasks:</span>
+                        <span class="badge badge-primary badge-pill">{{ total_tasks }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Completed Tasks:</span>
+                        <span class="badge badge-success badge-pill">{{ completed_tasks }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Incomplete Tasks:</span>
+                        <span class="badge badge-warning badge-pill">{{ incomplete_tasks }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Due Today:</span>
+                        <span class="badge badge-info badge-pill">{{ due_today_tasks.count }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Avg Rating Received:</span>
+                        <span class="badge badge-secondary badge-pill">{{ avg_rating_received|floatformat:1 }}/5</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Avg Rating Given:</span>
+                        <span class="badge badge-secondary badge-pill">{{ avg_rating_given|floatformat:1 }}/5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Priority Distribution Chart -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Priority Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="priorityChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <!-- Task Completion Trend -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Task Completion Trend</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailyChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">Weekly Performance</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="weeklyChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">Rating Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="ratingChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks Due Today & Recent Ratings -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Tasks Due Today</h5>
+                </div>
+                <div class="card-body">
+                    {% if due_today_tasks %}
+                        <div class="list-group">
+                            {% for task in due_today_tasks %}
+                                <a href="{% url 'edit_task' task.id %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">{{ task.title }}</h6>
+                                        <small class="text-{% if task.priority == 'urgent' %}danger{% elif task.priority == 'high' %}warning{% else %}info{% endif %}">
+                                            {{ task.get_priority_display }}
+                                        </small>
+                                    </div>
+                                    <p class="mb-1 text-truncate">{{ task.description|default:"No description" }}</p>
+                                    <small>Due: {{ task.due_date|time }}</small>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted">No tasks due today. Great job!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Recent Ratings</h5>
+                </div>
+                <div class="card-body">
+                    {% if received_ratings %}
+                        <div class="list-group">
+                            {% for rating in received_ratings|slice:":5" %}
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">{{ rating.task.title }}</h6>
+                                        <div>
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= rating.stars %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                {% else %}
+                                                    <i class="far fa-star text-warning"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <p class="mb-1">{{ rating.comment|default:"No comment provided" }}</p>
+                                    <small class="text-muted">From {{ rating.user.username }} on {{ rating.created_at|date }}</small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-center text-muted">No ratings received yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card { border: none; border-radius: 10px; }
+.card-header { border-radius: 10px 10px 0 0 !important; }
+.badge-pill { font-size: 0.9rem; padding: 0.5em 0.8em; }
+.list-group-item { border-left: none; border-right: none; }
+.list-group-item:first-child { border-top: none; }
+.list-group-item:last-child { border-bottom: none; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Inject JSON safely using json_script -->
+{{ daily_json|json_script:"daily-data" }}
+{{ weekly_json|json_script:"weekly-data" }}
+{{ rating_counts_json|json_script:"rating-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const dailyData = JSON.parse(document.getElementById('daily-data').textContent);
+    const weeklyData = JSON.parse(document.getElementById('weekly-data').textContent);
+    const ratingCounts = JSON.parse(document.getElementById('rating-data').textContent);
+
+    // Daily chart
+    const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+    new Chart(dailyCtx, {
+        type: 'line',
+        data: {
+            labels: Object.keys(dailyData),
+            datasets: [{
+                label: 'Tasks Completed',
+                data: Object.values(dailyData),
+                borderColor: 'blue',
+                backgroundColor: 'rgba(0,0,255,0.1)',
+                fill: true
+            }]
+        }
+    });
+
+    // Weekly chart
+    const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+    new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(weeklyData),
+            datasets: [{
+                label: 'Weekly Tasks',
+                data: Object.values(weeklyData),
+                backgroundColor: 'green'
+            }]
+        }
+    });
+
+    // Rating chart
+    const ratingCtx = document.getElementById('ratingChart').getContext('2d');
+    new Chart(ratingCtx, {
+        type: 'pie',
+        data: {
+            labels: Object.keys(ratingCounts),
+            datasets: [{
+                data: Object.values(ratingCounts),
+                backgroundColor: ['red','orange','yellow','lightgreen','green']
+            }]
+        }
+    });
+</script>
+{% endblock %}

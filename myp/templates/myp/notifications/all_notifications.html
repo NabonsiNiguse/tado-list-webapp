@@ -1,0 +1,182 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Notifications - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Notifications</h1>
+    <div>
+        <a href="{% url 'mark_all_read' %}" class="d-none d-sm-inline-block btn btn-sm btn-success shadow-sm">
+            <i class="fas fa-check-double fa-sm text-white-50"></i> Mark All as Read
+        </a>
+        <a href="{% url 'task_reminders' %}" class="d-none d-sm-inline-block btn btn-sm btn-info shadow-sm">
+            <i class="fas fa-bell fa-sm text-white-50"></i> Task Reminders
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Notification Types</h6>
+            </div>
+            <div class="card-body">
+                <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                    <a class="nav-link active" id="v-pills-all-tab" data-bs-toggle="pill" href="#v-pills-all" role="tab" aria-controls="v-pills-all" aria-selected="true">
+                        <i class="fas fa-inbox me-2"></i> All Notifications
+                        <span class="badge bg-primary rounded-pill float-end">{{ notifications.count }}</span>
+                    </a>
+                    <a class="nav-link" id="v-pills-task-tab" data-bs-toggle="pill" href="#v-pills-task" role="tab" aria-controls="v-pills-task" aria-selected="false">
+                        <i class="fas fa-tasks me-2"></i> Task Reminders
+                        <span class="badge bg-info rounded-pill float-end">{{ notifications.filter|length }}</span>
+                    </a>
+                    <a class="nav-link" id="v-pills-event-tab" data-bs-toggle="pill" href="#v-pills-event" role="tab" aria-controls="v-pills-event" aria-selected="false">
+                        <i class="fas fa-calendar me-2"></i> Event Alerts
+                        <span class="badge bg-warning rounded-pill float-end">{{ notifications.filter|length }}</span>
+                    </a>
+                    <a class="nav-link" id="v-pills-alarm-tab" data-bs-toggle="pill" href="#v-pills-alarm" role="tab" aria-controls="v-pills-alarm" aria-selected="false">
+                        <i class="fas fa-clock me-2"></i> Custom Alarms
+                        <span class="badge bg-danger rounded-pill float-end">{{ notifications.filter|length }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">All Notifications</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                        <a class="dropdown-item" href="{% url 'mark_all_read' %}">Mark all as read</a>
+                        <a class="dropdown-item" href="#">Notification settings</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">Help</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="v-pills-tabContent">
+                    <div class="tab-pane fade show active" id="v-pills-all" role="tabpanel" aria-labelledby="v-pills-all-tab">
+                        {% for notification in notifications %}
+                        <div class="card mb-3 {% if not notification.read %}border-left-primary{% endif %}">
+                            <div class="card-body py-2">
+                                <div class="row no-gutters align-items-center">
+                                    <div class="col mr-2">
+                                        <div class="d-flex justify-content-between">
+                                            <div class="text-xs font-weight-bold text-uppercase mb-1 text-primary">
+                                                {{ notification.get_notification_type_display }}
+                                            </div>
+                                            <div class="text-xs text-muted">
+                                                {{ notification.created_at|timesince }} ago
+                                            </div>
+                                        </div>
+                                        <div class="h6 mb-1 {% if not notification.read %}font-weight-bold{% endif %}">
+                                            {{ notification.message }}
+                                        </div>
+                                        {% if notification.related_object %}
+                                        <div class="text-xs text-muted">
+                                            Related to: {{ notification.related_object }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="btn-group">
+                                            {% if not notification.read %}
+                                            <a href="{% url 'mark_as_read' notification.id %}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                            {% endif %}
+                                            <a href="{% url 'delete_notification' notification.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this notification?')">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash fa-3x text-gray-300"></i>
+                            <h5 class="text-gray-500 mt-3">No notifications</h5>
+                            <p class="text-gray-500">You're all caught up!</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="tab-pane fade" id="v-pills-task" role="tabpanel" aria-labelledby="v-pills-task-tab">
+                        <!-- Task notifications content would go here -->
+                        <div class="text-center py-4">
+                            <i class="fas fa-tasks fa-3x text-gray-300"></i>
+                            <h5 class="text-gray-500 mt-3">No task notifications</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="v-pills-event" role="tabpanel" aria-labelledby="v-pills-event-tab">
+                        <!-- Event notifications content would go here -->
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar fa-3x text-gray-300"></i>
+                            <h5 class="text-gray-500 mt-3">No event notifications</h5>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-pane fade" id="v-pills-alarm" role="tabpanel" aria-labelledby="v-pills-alarm-tab">
+                        <!-- Alarm notifications content would go here -->
+                        <div class="text-center py-4">
+                            <i class="fas fa-clock fa-3x text-gray-300"></i>
+                            <h5 class="text-gray-500 mt-3">No alarm notifications</h5>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                {% if notifications.has_other_pages %}
+                <nav aria-label="Page navigation example">
+                    <ul class="pagination justify-content-center">
+                        {% if notifications.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ notifications.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for i in notifications.paginator.page_range %}
+                        <li class="page-item {% if notifications.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% endfor %}
+                        
+                        {% if notifications.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ notifications.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

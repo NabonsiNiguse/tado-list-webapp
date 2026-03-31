@@ -1,0 +1,79 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: To-Do App\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-09-03 12:00+0000\n"
+"PO-Revision-Date: 2025-09-03 12:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Tasks"
+msgstr "Tasks"
+
+msgid "Hi"
+msgstr "Hi"
+
+msgid "Logout"
+msgstr "Logout"
+
+msgid "Login"
+msgstr "Login"
+
+msgid "Register"
+msgstr "Register"
+
+msgid "To-Do App"
+msgstr "To-Do App"
+
+msgid "Add Task"
+msgstr "Add Task"
+
+msgid "Add New Task"
+msgstr "Add New Task"
+
+msgid "Create tasks quickly with voice or text input"
+msgstr "Create tasks quickly with voice or text input"
+
+msgid "Voice Input"
+msgstr "Voice Input"
+
+msgid "Start Speaking"
+msgstr "Start Speaking"
+
+msgid "Click and speak to add tasks quickly"
+msgstr "Click and speak to add tasks quickly"
+
+msgid "Task Title"
+msgstr "Task Title"
+
+msgid "characters"
+msgstr "characters"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Attachments"
+msgstr "Attachments"
+
+msgid "Drop files here or click to upload"
+msgstr "Drop files here or click to upload"
+
+msgid "Max file size: 10MB • Supported: PDF, Images, Docs"
+msgstr "Max file size: 10MB • Supported: PDF, Images, Docs"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Mark as completed"
+msgstr "Mark as completed"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Save Task"
+msgstr "Save Task"

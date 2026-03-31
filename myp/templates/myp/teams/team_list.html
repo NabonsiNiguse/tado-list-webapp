@@ -1,0 +1,275 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Teams - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Teams</h1>
+    <button class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#createTeamModal">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Create Team
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">All Teams</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                        <a class="dropdown-item" href="#">Export Teams</a>
+                        <a class="dropdown-item" href="#">Team Statistics</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">Help</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Team Name</th>
+                                <th>Members</th>
+                                <th>Projects</th>
+                                <th>Created On</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team in teams %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div class="icon-circle bg-primary">
+                                                <i class="fas fa-users text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="font-weight-bold">{{ team.name }}</div>
+                                            <div class="text-muted small">{{ team.description|truncatewords:5 }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <span class="badge badge-primary badge-pill">{{ team.members.count }}</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs">Members</div>
+                                            <div class="text-xs text-muted">
+                                                {% for member in team.members.all|slice:3 %}
+                                                <span class="badge badge-light">{{ member.username }}</span>
+                                                {% endfor %}
+                                                {% if team.members.count > 3 %}
+                                                <span class="badge badge-light">+{{ team.members.count|add:"-3" }} more</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <span class="badge badge-info badge-pill">{{ team.projects.count }}</span>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs">Projects</div>
+                                            <div class="text-xs text-muted">
+                                                {% for project in team.projects.all|slice:2 %}
+                                                <span class="badge badge-light">{{ project.name }}</span>
+                                                {% endfor %}
+                                                {% if team.projects.count > 2 %}
+                                                <span class="badge badge-light">+{{ team.projects.count|add:"-2" }} more</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ team.created_at|date:"M d, Y" }}</td>
+                                <td><span class="badge badge-success">Active</span></td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{% url 'team_members' team.id %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+                                        <a href="#" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="fas fa-users fa-3x text-gray-300"></i>
+                                    <h5 class="text-gray-500 mt-3">No Teams Found</h5>
+                                    <p class="text-gray-500">Get started by creating your first team</p>
+                                    <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#createTeamModal">
+                                        <i class="fas fa-plus me-1"></i> Create Team
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Team Modal -->
+<div class="modal fade" id="createTeamModal" tabindex="-1" aria-labelledby="createTeamModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createTeamModalLabel">Create New Team</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{% url 'create_team' %}">
+               {% csrf_token %}
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="teamName">Team Name</label>
+                        <input type="text" class="form-control" id="teamName" name="name" required placeholder="Enter team name">
+                    </div>
+                    <div class="form-group">
+                        <label for="teamDescription">Description</label>
+                        <textarea class="form-control" id="teamDescription" name="description" rows="3" placeholder="Enter team description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="teamMembers">Add Members</label>
+                        <select class="form-control select2-multiple" id="teamMembers" name="members" multiple="multiple">
+                            {% for user in all_users %}
+                            <option value="{{ user.id }}">{{ user.get_full_name|default:user.username }} ({{ user.username }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="isPublic" name="is_public">
+                        <label class="form-check-label" for="isPublic">Public Team (visible to all users)</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Team</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Row -->
+<div class="row">
+    <!-- Total Teams -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row align-items-center no-gutters">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Teams</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ teams|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Teams -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row align-items-center no-gutters">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Teams</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ teams|length }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Members -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row align-items-center no-gutters">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Total Members</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_members }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-friends fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Projects -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row align-items-center no-gutters">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Team Projects</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_projects }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+<style>
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #d1d3e2;
+    border-radius: 0.35rem;
+}
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #bac8f3;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    $('#teamMembers').select2({
+        placeholder: "Select team members",
+        allowClear: true
+    });
+    $('#dataTable').DataTable({
+        pageLength: 10,
+        ordering: true,
+        responsive: true,
+        columnDefs: [
+            { orderable: false, targets: [5] } 
+        ]
+    });
+});
+</script>
+{% endblock %}
+
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Alarms - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Alarms</h1>
+    <a href="{% url 'alarm_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Create Alarm
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">My Alarms</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                        <a class="dropdown-item" href="{% url 'upcoming_alarms' %}">View Upcoming Alarms</a>
+                        <a class="dropdown-item" href="#">Export Alarms</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">Alarm Settings</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alarm in alarms %}
+                            <tr>
+                                <td>
+                                    <div class="font-weight-bold">{{ alarm.title }}</div>
+                                    {% if alarm.description %}
+                                    <div class="text-muted small">{{ alarm.description|truncatewords:5 }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ alarm.alarm_time|date:"M d, Y" }}<br>
+                                    <span class="text-primary">{{ alarm.alarm_time|time }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge badge-{% if alarm.alarm_type == 'task' %}info{% else %}warning{% endif %}">
+                                        {{ alarm.get_alarm_type_display }}
+                                    </span>
+                                    {% if alarm.task %}
+                                    <br>
+                                    <small class="text-muted">for: {{ alarm.task.title }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if alarm.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="{% url 'alarm_detail' alarm.id %}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'alarm_edit' alarm.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form method="POST" action="{% url 'alarm_toggle' alarm.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-{% if alarm.is_active %}warning{% else %}success{% endif %}">
+                                                {% if alarm.is_active %}
+                                                <i class="fas fa-bell-slash"></i>
+                                                {% else %}
+                                                <i class="fas fa-bell"></i>
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                        <a href="{% url 'alarm_delete' alarm.id %}" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="fas fa-bell-slash fa-3x text-gray-300"></i>
+                                    <h5 class="text-gray-500 mt-3">No Alarms</h5>
+                                    <p class="text-gray-500">You haven't created any alarms yet</p>
+                                    <a href="{% url 'alarm_create' %}" class="btn btn-primary mt-2">
+                                        <i class="fas fa-plus me-1"></i> Create Your First Alarm
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Alarm Statistics</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Alarms</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ alarms|length }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Alarms</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_count }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Upcoming Alarms</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ upcoming_count }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Task Alarms</div>
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ task_alarms_count }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'alarm_create' %}" class="btn btn-primary btn-block mb-2">
+                    <i class="fas fa-plus me-1"></i> Create New Alarm
+                </a>
+                <a href="{% url 'upcoming_alarms' %}" class="btn btn-info btn-block mb-2">
+                    <i class="fas fa-clock me-1"></i> View Upcoming Alarms
+                </a>
+                <a href="{% url 'dashboard_alarms' %}" class="btn btn-secondary btn-block mb-2">
+                    <i class="fas fa-tachometer-alt me-1"></i> Dashboard Alarms
+                </a>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Upcoming Alarms</h6>
+            </div>
+            <div class="card-body">
+                {% for alarm in alarms|slice:3 %}
+                {% if alarm.is_active and alarm.alarm_time > now %}
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-primary text-uppercase">
+                        {{ alarm.alarm_time|date:"M d, Y" }}
+                    </div>
+                    <div class="h6 mb-0">{{ alarm.title }}</div>
+                    <div class="text-xs text-muted">
+                        {{ alarm.alarm_time|time }} • 
+                        <span class="badge badge-{% if alarm.alarm_type == 'task' %}info{% else %}warning{% endif %}">
+                            {{ alarm.get_alarm_type_display }}
+                        </span>
+                    </div>
+                </div>
+                {% if not forloop.last %}<hr>{% endif %}
+                {% endif %}
+                {% empty %}
+                <div class="text-center py-2">
+                    <i class="fas fa-bell-slash fa-2x text-gray-300"></i>
+                    <p class="text-gray-500 mt-2">No upcoming alarms</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

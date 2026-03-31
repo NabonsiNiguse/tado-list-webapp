@@ -1,0 +1,821 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow Pro - Productivity Dashboard{% endblock %}</title>
+    <!-- Bootstrap CSS -->
+    <!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --bronze-color: #cd7f32;
+            --dark-color: #1f2937;
+            --light-color: #f9fafb;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #334155;
+            transition: var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 70px;
+        }
+
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #cbd5e1;
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+            box-shadow: var(--shadow-md);
+            padding: 0.8rem 1rem;
+            transition: var(--transition);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            color: white !important;
+        }
+
+        .navbar-brand i {
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            padding: 0.5rem 0.8rem !important;
+            border-radius: 0.5rem;
+            margin: 0 0.15rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white !important;
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .navbar-toggler {
+            border: none;
+            color: white !important;
+            font-size: 1.5rem;
+        }
+
+        /* Dashboard Button */
+        .dashboard-btn {
+            margin-right: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            transition: var(--transition);
+        }
+
+        .dashboard-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: relative;
+        }
+
+        .badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 0.6rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 50%;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: rotate(30deg);
+        }
+
+        /* User Profile */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            object-fit: cover;
+        }
+
+        /* Gamification Elements */
+        .xp-badge {
+            background: linear-gradient(45deg, var(--bronze-color), #b87333);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .level-indicator {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(45deg, #8b5cf6, var(--primary-color));
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            z-index: 1050;
+        }
+
+        .toast {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.85);
+            border: none;
+            box-shadow: var(--shadow-lg);
+            border-radius: 0.5rem;
+        }
+
+        .dark-mode .toast {
+            background-color: rgba(31, 41, 55, 0.9);
+            color: #cbd5e1;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            background-color: white;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+        }
+
+        .dark-mode footer {
+            background-color: var(--dark-color);
+            color: #cbd5e1;
+        }
+
+        /* Task Icon Styles */
+        .task-icon {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .task-icon:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        /* Task List Button */
+        .tasklist-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 7rem;
+            z-index: 1000;
+            background: linear-gradient(45deg, var(--warning-color), var(--danger-color));
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.8rem 1.2rem;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+        }
+
+        .tasklist-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Newsletter Button */
+        .newsletter-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            z-index: 1000;
+            background: linear-gradient(45deg, var(--success-color), #06b6d4);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.8rem 1.2rem;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+        }
+
+        .newsletter-btn:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 991.98px) {
+            .navbar-collapse {
+                background: linear-gradient(120deg, var(--primary-color), var(--secondary-color));
+                padding: 1rem;
+                border-radius: 0.5rem;
+                margin-top: 0.5rem;
+                box-shadow: var(--shadow-lg);
+            }
+            
+            .nav-item {
+                margin-bottom: 0.5rem;
+            }
+            
+            .task-icon, .tasklist-btn, .newsletter-btn {
+                bottom: 1.5rem;
+                right: 1.5rem;
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+            
+            .tasklist-btn {
+                right: 6rem;
+                padding: 0.6rem 1rem;
+            }
+            
+            .newsletter-btn {
+                left: 1.5rem;
+                padding: 0.6rem 1rem;
+            }
+            
+            .level-indicator, .xp-badge {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar-brand span {
+                display: none;
+            }
+            
+            .navbar-brand i {
+                margin-right: 0;
+                font-size: 2rem;
+            }
+            
+            .task-icon, .tasklist-btn, .newsletter-btn {
+                bottom: 1rem;
+                right: 1rem;
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+            
+            .tasklist-btn {
+                right: 5rem;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .newsletter-btn {
+                left: 1rem;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            body {
+                padding-top: 60px;
+            }
+            
+            .dashboard-btn {
+                margin-right: 5px;
+                padding: 0.25rem 0.5rem;
+                font-size: 0.875rem;
+            }
+        }
+
+        /* Advanced CSS effects */
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background-color: white;
+            transition: var(--transition);
+            transform: translateX(-50%);
+        }
+
+        .nav-item:hover::after {
+            width: 70%;
+        }
+
+        /* Pulse animation for notifications */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Content area */
+        .main-content {
+            padding: 2rem;
+            border-radius: 1rem;
+            background: white;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+        
+        .dark-mode .main-content {
+            background-color: #1e293b;
+        }
+        
+        .welcome-header {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .dark-mode .welcome-header {
+            color: #818cf8;
+        }
+        
+        /* Animated cards */
+        .animated-card {
+            transition: var(--transition);
+            border: none;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        
+        .animated-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .motivation-section {
+            background: linear-gradient(120deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .motivation-text {
+            font-style: italic;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+        
+        .dark-mode .motivation-text {
+            color: #818cf8;
+        }
+        
+        /* Task list styling */
+        .task-item {
+            border-left: 4px solid var(--primary-color);
+            transition: var(--transition);
+        }
+        
+        .task-item:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+        
+        .dark-mode .task-item:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        
+        .priority-high {
+            border-left-color: var(--danger-color);
+        }
+        
+        .priority-medium {
+            border-left-color: var(--warning-color);
+        }
+        
+        .priority-low {
+            border-left-color: var(--success-color);
+        }
+        
+        /* Gamification Card */
+        .gamification-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .gamification-card h3 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .progress {
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-bar {
+            background-color: white;
+            border-radius: 5px;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-tasks"></i><span>TaskFlow</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="fas fa-gauge-high me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'task_list' %}active{% endif %}" href="{% url 'task_list' %}">
+                            <i class="fas fa-list-check me-1"></i>Tasks
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'project_list' %}active{% endif %}" href="{% url 'project_list' %}">
+                            <i class="fas fa-folder-tree me-1"></i>Projects
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'team_list' %}active{% endif %}" href="{% url 'team_list' %}">
+                            <i class="fas fa-users me-1"></i>Teams
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'task_calendar' %}active{% endif %}" href="{% url 'task_calendar' %}">
+                            <i class="fas fa-calendar me-1"></i>Calendar
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    {% if user.is_authenticated %}
+                    <div class="dropdown me-3">
+                        <a class="nav-link notification-badge" href="#" role="button" id="notificationDropdown" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger pulse">5</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><a class="dropdown-item" href="#">Task due tomorrow</a></li>
+                            <li><a class="dropdown-item" href="#">Project update available</a></li>
+                            <li><a class="dropdown-item" href="#">New message from team</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="{% url 'all_notifications' %}">View all notifications</a></li>
+                        </ul>
+                    </div>
+                    
+                    <button class="theme-toggle me-3" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <span class="level-indicator me-2">
+                        <i class="fas fa-star me-1"></i>Lvl 12
+                    </span>
+                    
+                    <span class="xp-badge me-3">
+                        <i class="fas fa-bolt me-1"></i>1250 XP
+                    </span>
+                    
+                    <div class="dropdown">
+                        <a class="user-profile" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown">
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" class="user-avatar">
+                            {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=random" class="user-avatar">
+                            {% endif %}
+                            <span class="d-none d-md-inline">{{ user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'settings_view' %}"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <a class="btn btn-outline-light me-2" href="{% url 'login' %}">Login</a>
+                    <a class="btn btn-warning" href="{% url 'register' %}">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% if user.is_authenticated %}
+    <!-- Newsletter Button -->
+    <a href="#" class="newsletter-btn">
+        <i class="fas fa-newspaper me-2"></i> Newsletter
+    </a>
+
+    <!-- Task List Button -->
+    <a href="{% url 'task_list' %}" class="tasklist-btn">
+        <i class="fas fa-list me-2"></i> Tasks
+    </a>
+
+    <!-- Add Task Button -->
+    <a href="{% url 'add_task' %}" class="task-icon">
+        <i class="fas fa-plus"></i>
+    </a>
+    {% endif %}
+
+    <main class="container my-4 flex-grow-1">
+        {% if messages %}
+        <div class="toast-container position-fixed top-0 end-0 p-3">
+            {% for message in messages %}
+            <div class="toast align-items-center text-bg-{{ message.tags }} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        {{ message }}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}
+        <!-- Default content for dashboard -->
+        <div class="main-content">
+            {% if user.is_authenticated %}
+            <h1 class="welcome-header mb-4">Welcome to TaskFlow Pro, {{ user.username }}!</h1>
+            <p class="lead">Your ultimate task management solution with gamification and productivity tracking.</p>
+            
+            <div class="motivation-section">
+                <p class="motivation-text">"Productivity is never an accident. It is always the result of a commitment to excellence, intelligent planning, and focused effort."</p>
+                <p class="text-center mt-3">- Paul J. Meyer</p>
+            </div>
+            
+            <!-- Gamification Card -->
+            <div class="gamification-card">
+                <h3><i class="fas fa-trophy me-2"></i>Your Progress</h3>
+                <p>You're on a 7-day streak! Keep it up to earn bonus XP.</p>
+                
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <p class="text-end">Level 12 (75% to next level)</p>
+                
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <div class="stat-value">23</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">5</div>
+                        <div class="stat-label">Projects Done</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Achievements</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 animated-card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-tasks text-primary me-2"></i> Task Management</h5>
+                            <p class="card-text">Organize your tasks with our intuitive drag-and-drop interface and priority system.</p>
+                            <a href="{% url 'task_list' %}" class="btn btn-primary btn-sm">View Tasks</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 animated-card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-project-diagram text-success me-2"></i> Project Tracking</h5>
+                            <p class="card-text">Manage complex projects with milestones, deadlines, and collaborative tools.</p>
+                            <a href="{% url 'project_list' %}" class="btn btn-success btn-sm">View Projects</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 animated-card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="fas fa-users text-info me-2"></i> Team Collaboration</h5>
+                            <p class="card-text">Work together with your team, assign tasks, and track progress in real-time.</p>
+                            <a href="{% url 'team_list' %}" class="btn btn-info btn-sm">View Teams</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <h1 class="welcome-header mb-4">Welcome to TaskFlow Pro</h1>
+                <p class="lead mb-4">Your ultimate task management solution with gamification and productivity tracking.</p>
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="card animated-card">
+                            <div class="card-body p-5">
+                                <h3 class="card-title mb-4">Get Started</h3>
+                                <p class="card-text mb-4">Sign in to access your tasks, projects, and team collaboration tools.</p>
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg">Login</a>
+                                    <a href="{% url 'register' %}" class="btn btn-outline-primary btn-lg">Register</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endblock %}
+    </main>
+
+    <footer class="py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">© {% now "Y" %} TaskFlow Pro - Manage your tasks efficiently</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="text-decoration-none me-3">Privacy Policy</a>
+                    <a href="#" class="text-decoration-none">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Theme toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            if (themeToggle) {
+                const themeIcon = themeToggle.querySelector('i');
+                
+                // Check for saved theme preference or respect OS preference
+                if (localStorage.getItem('theme') === 'dark' || 
+                    (window.matchMedia('(prefers-color-scheme: dark)').matches && !localStorage.getItem('theme'))) {
+                    document.body.classList.add('dark-mode');
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                }
+                
+                themeToggle.addEventListener('click', function() {
+                    document.body.classList.toggle('dark-mode');
+                    
+                    if (document.body.classList.contains('dark-mode')) {
+                        localStorage.setItem('theme', 'dark');
+                        themeIcon.classList.remove('fa-moon');
+                        themeIcon.classList.add('fa-sun');
+                    } else {
+                        localStorage.setItem('theme', 'light');
+                        themeIcon.classList.remove('fa-sun');
+                        themeIcon.classList.add('fa-moon');
+                    }
+                });
+            }
+            
+            // Initialize toasts
+            var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+            var toastList = toastElList.map(function(toastEl) {
+                return new bootstrap.Toast(toastEl, {autohide: true, delay: 5000});
+            });
+            toastList.forEach(toast => toast.show());
+            
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

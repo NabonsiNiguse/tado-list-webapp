@@ -1,0 +1,51 @@
+{% extends "myp/base.html" %}
+
+{% block title %}Delete Task - TaskFlow Pro{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h4 class="m-0 font-weight-bold">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion
+                    </h4>
+                </div>
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-trash-alt fa-4x text-danger mb-4"></i>
+                    <h4 class="text-danger mb-3">Delete Task?</h4>
+                    <p class="lead mb-4">Are you sure you want to delete the task:</p>
+                    <h5 class="mb-4">"{{ task.title }}"</h5>
+                    
+                    {% if task.attachment or task.voice_note %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-warning me-2"></i>
+                        This will also delete:
+                        {% if task.attachment %}<br>• Attachment file{% endif %}
+                        {% if task.voice_note %}<br>• Voice note{% endif %}
+                    </div>
+                    {% endif %}
+                    
+                    <p class="text-muted mb-4">
+                        This action cannot be undone.
+                    </p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{% url 'task_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-trash me-2"></i>Delete Task
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

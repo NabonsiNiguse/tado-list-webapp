@@ -1,0 +1,250 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">{{ title }}</h1>
+    <a href="{% url 'alarm_list' %}" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+        <i class="fas fa-arrow-left fa-sm text-white-50"></i> Back to Alarms
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Alarm Details</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label for="title">Alarm Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required 
+                               value="{{ form.title.value|default:'' }}" placeholder="Enter alarm title">
+                        {% if form.title.errors %}
+                        <div class="text-danger">
+                            {% for error in form.title.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label for="description">Description (Optional)</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Enter alarm description">{{ form.description.value|default:'' }}</textarea>
+                    </div>
+                    
+                    <!-- Time & Type -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="alarm_time">Alarm Time</label>
+                                <input type="datetime-local" class="form-control" id="alarm_time" name="alarm_time" required 
+                                       value="{{ form.alarm_time.value|date:'Y-m-d\\TH:i'|default:'' }}">
+                                {% if form.alarm_time.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.alarm_time.errors %}
+                                    <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="alarm_type">Alarm Type</label>
+                                <select class="form-control" id="alarm_type" name="alarm_type">
+                                    <option value="general" {% if form.alarm_type.value == 'general' %}selected{% endif %}>General Alarm</option>
+                                    <option value="task" {% if form.alarm_type.value == 'task' %}selected{% endif %}>Task Reminder</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Task Section -->
+                    <div id="taskSection" class="{% if form.alarm_type.value != 'task' %}d-none{% endif %}">
+                        <div class="form-group">
+                            <label for="task">Related Task</label>
+                            <select class="form-control" id="task" name="task">
+                                <option value="">Select a task (optional)</option>
+                                {% for task in user_tasks %}
+                                <option value="{{ task.id }}" {% if form.task.value == task.id %}selected{% endif %}>{{ task.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Sound -->
+                    <div class="form-group">
+                        <label for="sound">Alarm Sound</label>
+                        <select class="form-control" id="sound" name="sound">
+                            <option value="default" {% if form.sound.value == 'default' %}selected{% endif %}>Default</option>
+                            <option value="chimes" {% if form.sound.value == 'chimes' %}selected{% endif %}>Chimes</option>
+                            <option value="bell" {% if form.sound.value == 'bell' %}selected{% endif %}>Bell</option>
+                            <option value="digital" {% if form.sound.value == 'digital' %}selected{% endif %}>Digital</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Active -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                               {% if form.is_active.value %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">
+                            Active Alarm
+                        </label>
+                    </div>
+                    
+                    <!-- Recurring -->
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="is_recurring" name="is_recurring"
+                               {% if form.is_recurring.value %}checked{% endif %}>
+                        <label class="form-check-label" for="is_recurring">
+                            Recurring Alarm
+                        </label>
+                    </div>
+                    
+                    <!-- Recurring Options -->
+                    <div id="recurringOptions" class="{% if not form.is_recurring.value %}d-none{% endif %}">
+                        <div class="form-group">
+                            <label for="recurrence">Recurrence Pattern</label>
+                            <select class="form-control" id="recurrence" name="recurrence">
+                                <option value="daily" {% if form.recurrence.value == 'daily' %}selected{% endif %}>Daily</option>
+                                <option value="weekly" {% if form.recurrence.value == 'weekly' %}selected{% endif %}>Weekly</option>
+                                <option value="monthly" {% if form.recurrence.value == 'monthly' %}selected{% endif %}>Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Save Alarm</button>
+                    <a href="{% url 'alarm_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Preview + Tips + Task Info -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Alarm Preview</h6>
+            </div>
+            <div class="card-body">
+                <div id="alarmPreview" class="text-center py-4 text-muted">
+                    <i class="fas fa-bell fa-3x mb-3"></i>
+                    <p>Alarm details will appear here as you fill out the form</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="fas fa-lightbulb text-warning mr-2"></i> Use descriptive titles for your alarms</li>
+                    <li class="mb-2"><i class="fas fa-lightbulb text-warning mr-2"></i> Set alarms for important deadlines and meetings</li>
+                    <li class="mb-2"><i class="fas fa-lightbulb text-warning mr-2"></i> Use recurring alarms for regular events</li>
+                    <li class="mb-2"><i class="fas fa-lightbulb text-warning mr-2"></i> Link alarms to tasks for better context</li>
+                </ul>
+            </div>
+        </div>
+        
+        {% if task %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Task Information</h6>
+            </div>
+            <div class="card-body">
+                <h6 class="font-weight-bold">{{ task.title }}</h6>
+                <p class="text-muted small">{{ task.description|truncatewords:10 }}</p>
+                <div class="text-xs">
+                    <span class="badge badge-{% if task.priority == 'urgent' %}danger{% elif task.priority == 'high' %}warning{% elif task.priority == 'medium' %}info{% else %}success{% endif %}">
+                        {{ task.get_priority_display }}
+                    </span>
+                    {% if task.due_date %}
+                    <div class="mt-1">
+                        <i class="fas fa-clock mr-1"></i>
+                        Due: {{ task.due_date|date:"M d, Y" }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% block extra_js %}
+<!-- jQuery (needed for preview + toggles) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle task section
+    $('#alarm_type').change(function() {
+        if (this.value === 'task') {
+            $('#taskSection').slideDown();
+        } else {
+            $('#taskSection').slideUp();
+        }
+        updatePreview();
+    });
+    
+    // Toggle recurring options
+    $('#is_recurring').change(function() {
+        if (this.checked) {
+            $('#recurringOptions').slideDown();
+        } else {
+            $('#recurringOptions').slideUp();
+        }
+        updatePreview();
+    });
+    
+    // Update preview function
+    const updatePreview = function() {
+        const title = $('#title').val() || 'Alarm Title';
+        const description = $('#description').val() || 'No description provided';
+        const alarmTime = $('#alarm_time').val() ? new Date($('#alarm_time').val()).toLocaleString() : 'Not set';
+        const alarmType = $('#alarm_type').val();
+        const isRecurring = $('#is_recurring').is(':checked');
+        const recurrence = $('#recurrence').val();
+        
+        const previewHtml = `
+            <div class="text-left">
+                <h5 class="font-weight-bold">${title}</h5>
+                <p class="text-muted">${description}</p>
+                <div class="mb-2"><i class="fas fa-clock text-primary mr-2"></i><span>${alarmTime}</span></div>
+                <div class="mb-2"><i class="fas fa-bell text-primary mr-2"></i><span>${alarmType === 'task' ? 'Task Reminder' : 'General Alarm'}</span></div>
+                ${isRecurring ? `<div class="mb-2"><i class="fas fa-sync-alt text-primary mr-2"></i><span>Recurring: ${recurrence}</span></div>` : ''}
+            </div>
+        `;
+        
+        $('#alarmPreview').html(previewHtml);
+    };
+    
+    // Bind live preview
+    $('#title, #description, #alarm_time, #alarm_type, #is_recurring, #recurrence').on('input change', updatePreview);
+    
+    // Set default alarm time if empty
+    if (!$('#alarm_time').val()) {
+        const now = new Date();
+        const defaultAlarmTime = new Date(now.getTime() + 30 * 60000);
+        const format = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        $('#alarm_time').val(format(defaultAlarmTime));
+    }
+    
+    // Initial preview
+    updatePreview();
+});
+</script>
+{% endblock %}
+{% endblock %}

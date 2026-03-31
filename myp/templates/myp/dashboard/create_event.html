@@ -1,0 +1,240 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Create Event - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Create Event</h1>
+    <a href="{% url 'task_calendar' %}" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+        <i class="fas fa-calendar fa-sm text-white-50"></i> View Calendar
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Event Details</h6>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'event_create' %}">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="title">Event Title</label>
+                        <input type="text" class="form-control" id="title" name="title" required placeholder="Enter event title">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Enter event description"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="start_time">Start Time</label>
+                                <input type="datetime-local" class="form-control" id="start_time" name="start_time" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="end_time">End Time</label>
+                                <input type="datetime-local" class="form-control" id="end_time" name="end_time" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="Enter event location or meeting link">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="participants">Participants</label>
+                        <select class="form-control select2-multiple" id="participants" name="participants" multiple="multiple">
+                            {% for user in team_users %}
+                            <option value="{{ user.id }}">{{ user.get_full_name|default:user.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reminder">Reminder</label>
+                        <select class="form-control" id="reminder" name="reminder">
+                            <option value="0">None</option>
+                            <option value="5">5 minutes before</option>
+                            <option value="15">15 minutes before</option>
+                            <option value="30">30 minutes before</option>
+                            <option value="60">1 hour before</option>
+                            <option value="1440">1 day before</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="is_recurring" name="is_recurring">
+                        <label class="form-check-label" for="is_recurring">
+                            Recurring event
+                        </label>
+                    </div>
+                    
+                    <div id="recurringOptions" style="display: none;">
+                        <div class="form-group">
+                            <label for="recurrence_pattern">Recurrence Pattern</label>
+                            <select class="form-control" id="recurrence_pattern" name="recurrence_pattern">
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="recurrence_end">Recurrence End Date</label>
+                            <input type="date" class="form-control" id="recurrence_end" name="recurrence_end">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Create Event</button>
+                    <a href="{% url 'task_calendar' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Event Preview</h6>
+            </div>
+            <div class="card-body">
+                <div id="eventPreview" class="text-center py-4 text-muted">
+                    <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                    <p>Event details will appear here as you fill out the form</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-lightbulb text-warning mr-2"></i>
+                        <span>Add a clear, descriptive title</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-lightbulb text-warning mr-2"></i>
+                        <span>Include all relevant details in the description</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-lightbulb text-warning mr-2"></i>
+                        <span>Set appropriate reminders for participants</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-lightbulb text-warning mr-2"></i>
+                        <span>For online meetings, include the meeting link in the location field</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+<style>
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #d1d3e2;
+    border-radius: 0.35rem;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #bac8f3;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Select2 for participants
+    $('#participants').select2({
+        placeholder: "Select participants",
+        allowClear: true
+    });
+    
+    // Toggle recurring options
+    $('#is_recurring').change(function() {
+        if (this.checked) {
+            $('#recurringOptions').slideDown();
+        } else {
+            $('#recurringOptions').slideUp();
+        }
+    });
+    
+    // Update event preview as user types
+    const updatePreview = function() {
+        const title = $('#title').val() || 'Event Title';
+        const description = $('#description').val() || 'No description provided';
+        const startTime = $('#start_time').val() ? new Date($('#start_time').val()).toLocaleString() : 'Not set';
+        const endTime = $('#end_time').val() ? new Date($('#end_time').val()).toLocaleString() : 'Not set';
+        const location = $('#location').val() || 'No location specified';
+        
+        const previewHtml = `
+            <div class="text-left">
+                <h5 class="font-weight-bold">${title}</h5>
+                <p class="text-muted">${description}</p>
+                <div class="mb-2">
+                    <i class="fas fa-clock text-primary mr-2"></i>
+                    <span>${startTime} - ${endTime}</span>
+                </div>
+                <div class="mb-2">
+                    <i class="fas fa-map-marker-alt text-primary mr-2"></i>
+                    <span>${location}</span>
+                </div>
+                <div class="mb-2">
+                    <i class="fas fa-users text-primary mr-2"></i>
+                    <span>${$('#participants').val() ? $('#participants').val().length + ' participants' : 'No participants'}</span>
+                </div>
+            </div>
+        `;
+        
+        $('#eventPreview').html(previewHtml);
+    };
+    
+    // Bind input events to update preview
+    $('#title, #description, #start_time, #end_time, #location').on('input change', updatePreview);
+    
+    // Also update when participants change
+    $('#participants').on('change', updatePreview);
+    
+    // Set default times
+    const now = new Date();
+    const defaultStart = new Date(now.getTime() + 60 * 60 * 1000); // 1 hour from now
+    const defaultEnd = new Date(defaultStart.getTime() + 60 * 60 * 1000); // 2 hours from now
+    
+    // Format for datetime-local input
+    function toDateTimeLocal(datetime) {
+        const year = datetime.getFullYear();
+        const month = (datetime.getMonth() + 1).toString().padStart(2, '0');
+        const day = datetime.getDate().toString().padStart(2, '0');
+        const hours = datetime.getHours().toString().padStart(2, '0');
+        const minutes = datetime.getMinutes().toString().padStart(2, '0');
+        
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+    
+    $('#start_time').val(toDateTimeLocal(defaultStart));
+    $('#end_time').val(toDateTimeLocal(defaultEnd));
+    
+    // Initial preview update
+    updatePreview();
+});
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,183 @@
+<!-- Sidebar -->
+<nav id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <div class="d-flex align-items-center justify-content-between">
+            <h3 class="sidebar-title mb-0">
+                <i class="bi bi-speedometer2 me-2"></i>
+                <span>Dashboard</span>
+            </h3>
+            <button type="button" id="sidebarToggle" class="btn btn-sm btn-outline-light sidebar-toggle">
+                <i class="bi bi-arrow-left-circle"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="sidebar-content">
+        <ul class="nav flex-column">
+            <!-- Team Collaboration -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#teamCollapse" role="button">
+                    <i class="bi bi-people-fill me-2"></i>
+                    <span>Team Collaboration</span>
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <div class="collapse" id="teamCollapse">
+                    <ul class="nav flex-column ps-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'chat_detail' request.user.id %}">
+                                <i class="bi bi-chat-dots me-2"></i>Chat
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'create_events' %}">
+                                <i class="bi bi-calendar-event me-2"></i>Events
+                            </a>
+                        </li>                                                                                                                                                                                                                                                                              
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'team_members' %}">
+                                <i class="bi bi-person-badge me-2"></i>Team Members
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'live_stream_view' %}">
+                                <i class="bi bi-camera-video me-2"></i>Live Stream
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'roles_permissions' %}">
+                                <i class="bi bi-shield-lock me-2"></i>Roles & Permissions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'team_analytics' %}">
+                                <i class="bi bi-graph-up me-2"></i>Team Analytics
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <!-- Tasks -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#tasksCollapse" role="button">
+                    <i class="bi bi-list-task me-2"></i>
+                    <span>Tasks</span>
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <div class="collapse" id="tasksCollapse">
+                    <ul class="nav flex-column ps-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'my_tasks' %}">
+                                <i class="bi bi-person-check me-2"></i>My Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'team_tasks' %}">
+                                <i class="bi bi-people me-2"></i>Team Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'task_calendar' %}">
+                                <i class="bi bi-calendar-week me-2"></i>Calendar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'recycle_bin' %}">
+                                <i class="bi bi-trash me-2"></i>Recycle Bin
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <!-- Performance -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#performanceCollapse" role="button">
+                    <i class="bi bi-graph-up-arrow me-2"></i>
+                    <span>Performance</span>
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <div class="collapse" id="performanceCollapse">
+                    <ul class="nav flex-column ps-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-check-circle me-2"></i>Daily Completed Tasks
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-star me-2"></i>Ratings Given/Received
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-fire me-2"></i>Streaks & Achievements
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <!-- Notifications -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#notificationsCollapse" role="button">
+                    <i class="bi bi-bell me-2"></i>
+                    <span>Notifications</span>
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <div class="collapse" id="notificationsCollapse">
+                    <ul class="nav flex-column ps-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'task_reminders' %}">
+                                <i class="bi bi-list-check me-2"></i>Task Reminders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'event_alerts' %}">
+                                <i class="bi bi-calendar-check me-2"></i>Event Alerts
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'custom_alarms' %}">
+                                <i class="bi bi-alarm me-2"></i>Custom Alarms
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+            <!-- Settings -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" data-bs-toggle="collapse" href="#settingsCollapse" role="button">
+                    <i class="bi bi-gear me-2"></i>
+                    <span>Settings</span>
+                    <i class="bi bi-chevron-down ms-auto"></i>
+                </a>
+                <div class="collapse" id="settingsCollapse">
+                    <ul class="nav flex-column ps-3">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'profile' %}">
+                                <i class="bi bi-person me-2"></i>Profile
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-translate me-2"></i>Language
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-moon me-2"></i>Theme
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="bi bi-credit-card me-2"></i>Payment
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>

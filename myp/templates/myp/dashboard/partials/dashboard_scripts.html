@@ -1,0 +1,138 @@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Sidebar Toggle Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Sidebar Toggle
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarCollapse = document.getElementById('sidebarCollapse');
+    const mainContent = document.querySelector('.main-content');
+    
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+    }
+    
+    if (sidebarCollapse) {
+        sidebarCollapse.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+    }
+    
+    // Mobile Sidebar
+    function handleMobileSidebar() {
+        if (window.innerWidth < 768) {
+            sidebar.classList.add('collapsed');
+            sidebarCollapse.setAttribute('data-bs-toggle', 'collapse');
+            sidebarCollapse.setAttribute('data-bs-target', '#sidebar');
+        } else {
+            sidebar.classList.remove('collapsed');
+            sidebarCollapse.removeAttribute('data-bs-toggle');
+            sidebarCollapse.removeAttribute('data-bs-target');
+        }
+    }
+    
+    // Initial check
+    handleMobileSidebar();
+    
+    // Listen for resize events
+    window.addEventListener('resize', handleMobileSidebar);
+    
+    // Performance Chart
+    const performanceChart = initializePerformanceChart();
+    
+    // Search functionality
+    initializeSearch();
+});
+
+// Initialize Performance Chart
+function initializePerformanceChart() {
+    const ctx = document.getElementById('performanceChart');
+    if (!ctx) return null;
+    
+    return new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Tasks Completed',
+                data: [12, 19, 8, 15, 22, 18, 25],
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Tasks Created',
+                data: [5, 12, 10, 8, 15, 12, 18],
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        drawBorder: false
+                    },
+                    ticks: {
+                        stepSize: 5
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+// Search Functionality
+function initializeSearch() {
+    const searchInput = document.querySelector('.search-group input');
+    if (!searchInput) return;
+    
+    searchInput.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        // Implement search logic here
+        console.log('Searching for:', searchTerm);
+    });
+}
+
+// Notifications Badge Update
+function updateNotificationsBadge(count) {
+    const badge = document.querySelector('.notification-btn .badge');
+    if (badge) {
+        badge.textContent = count;
+    }
+}
+
+// Export functions for global use
+window.dashboard = {
+    updateNotificationsBadge,
+    initializePerformanceChart
+};</script>

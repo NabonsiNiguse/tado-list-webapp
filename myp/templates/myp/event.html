@@ -1,0 +1,404 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }} - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .event-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+
+    .event-video-container {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .event-video-container iframe {
+        width: 100%;
+        height: 500px;
+        border: none;
+    }
+
+    .event-sidebar {
+        background: #f8f9fc;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .participant-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .participant-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .participant-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 15px;
+    }
+
+    .chat-container {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        height: 400px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        margin-bottom: 15px;
+    }
+
+    .chat-message {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        background: #f8f9fc;
+    }
+
+    .chat-message.own {
+        background: #e3f2fd;
+        margin-left: 20%;
+    }
+
+    .event-stats-large {
+        display: flex;
+        justify-content: space-around;
+        text-align: center;
+        margin: 20px 0;
+    }
+
+    .stat-large {
+        padding: 15px;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #4e73df;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Event Header -->
+<div class="event-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge badge-warning badge-lg mb-2">{{ event.status }}</span>
+                <h1 class="h2 mb-3">{{ event.title }}</h1>
+                <p class="lead mb-4">{{ event.description }}</p>
+                <div class="d-flex align-items-center">
+                    <img src="{{ event.host.avatar }}" alt="{{ event.host.name }}" class="rounded-circle mr-3" width="50">
+                    <div>
+                        <strong>{{ event.host.name }}</strong>
+                        <div class="text-light">{{ event.host.role }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-right">
+                <div class="countdown-timer display-4 mb-3">
+                    {% if event.status == 'Live' %}
+                        <span class="badge badge-danger">LIVE NOW</span>
+                    {% else %}
+                        Starts in: <br><span id="event-countdown" data-start-time="{{ event.start_time|date:'c' }}">00:00:00</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Video Player -->
+            <div class="event-video-container shadow">
+                <iframe src="{{ event.link }}" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                </iframe>
+            </div>
+
+            <!-- Event Stats -->
+            <div class="event-stats-large bg-white rounded shadow-sm p-4">
+                <div class="stat-large">
+                    <div class="stat-number">{{ event.viewers }}</div>
+                    <div class="text-muted">Viewers</div>
+                </div>
+                <div class="stat-large">
+                    <div class="stat-number">{{ event.likes }}</div>
+                    <div class="text-muted">Likes</div>
+                </div>
+                <div class="stat-large">
+                    <div class="stat-number">{{ event.shares }}</div>
+                    <div class="text-muted">Shares</div>
+                </div>
+                <div class="stat-large">
+                    <div class="stat-number">{{ event.participants|length }}</div>
+                    <div class="text-muted">Participants</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-danger btn-action btn-like {% if event.user_has_liked %}liked{% endif %}" 
+                        data-event-id="{{ event.id }}">
+                    <i class="fas fa-heart"></i>
+                    {% if event.user_has_liked %}Liked{% else %}Like Event{% endif %}
+                </button>
+                <button class="btn btn-primary btn-action btn-share" data-event-id="{{ event.id }}">
+                    <i class="fas fa-share"></i> Share Event
+                </button>
+                <button class="btn btn-success btn-action">
+                    <i class="fas fa-calendar-plus"></i> Add to Calendar
+                </button>
+            </div>
+
+            <!-- Event Details -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Event Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong><i class="fas fa-clock text-primary"></i> Start Time:</strong>
+                            {{ event.start_time|date:"F j, Y g:i A" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong><i class="fas fa-hourglass-end text-primary"></i> End Time:</strong>
+                            {{ event.end_time|date:"F j, Y g:i A" }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong><i class="fas fa-tag text-primary"></i> Category:</strong>
+                            {{ event.category }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong><i class="fas fa-hashtag text-primary"></i> Tags:</strong>
+                            {% for tag in event.tags %}
+                                <span class="badge badge-primary">#{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {{ event.full_description|safe }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Participants -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Participants ({{ event.participants|length }})</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="participant-list">
+                        {% for participant in event.participants %}
+                            <div class="participant-item">
+                                <img src="{{ participant.avatar }}" alt="{{ participant.name }}" class="participant-avatar">
+                                <div>
+                                    <strong>{{ participant.name }}</strong>
+                                    <div class="text-muted small">{{ participant.role }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Chat -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Live Chat</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="chat-container">
+                        <div class="chat-messages">
+                            {% for msg in event.chat_messages %}
+                                <div class="chat-message {% if msg.user == user.username %}own{% endif %}">
+                                    <strong>{{ msg.user }}</strong>
+                                    <div>{{ msg.message }}</div>
+                                    <small class="text-muted">{{ msg.time }}</small>
+                                </div>
+                            {% empty %}
+                                <div class="text-center text-muted py-4">
+                                    <i class="fas fa-comments fa-2x mb-2"></i>
+                                    <p>No messages yet</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="chat-input">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Type a message...">
+                                <div class="input-group-append">
+                                    <button class="btn btn-primary">Send</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Related Events -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">Related Events</h5>
+                </div>
+                <div class="card-body">
+                    {% for related in related_events %}
+                        <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <h6 class="mb-1">{{ related.title }}</h6>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">{{ related.host.name }}</small>
+                                <span class="badge badge-warning">{{ related.status }}</span>
+                            </div>
+                            <a href="/event/{{ related.id }}/" class="btn btn-sm btn-outline-primary btn-block mt-2">
+                                View Details
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share Event</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="share-options">
+                    <button class="btn btn-outline-primary btn-block mb-2 share-option" data-type="link">
+                        <i class="fas fa-link"></i> Copy Link
+                    </button>
+                    <button class="btn btn-outline-primary btn-block mb-2 share-option" data-type="email">
+                        <i class="fas fa-envelope"></i> Send Email
+                    </button>
+                    <button class="btn btn-outline-primary btn-block share-option" data-type="message">
+                        <i class="fas fa-comment"></i> Send Message
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Countdown timer for scheduled events
+    var countdownElement = document.getElementById('event-countdown');
+    
+    if (countdownElement && '{{ event.status }}' === 'Scheduled') {
+        function updateEventCountdown() {
+            var startTime = new Date(countdownElement.getAttribute('data-start-time')).getTime();
+            var now = new Date().getTime();
+            var distance = startTime - now;
+
+            if (distance < 0) {
+                countdownElement.innerHTML = 'Event started!';
+            } else {
+                var hours = Math.floor(distance / (1000 * 60 * 60));
+                var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                countdownElement.textContent = 
+                    hours.toString().padStart(2, '0') + ':' + 
+                    minutes.toString().padStart(2, '0') + ':' + 
+                    seconds.toString().padStart(2, '0');
+            }
+        }
+
+        setInterval(updateEventCountdown, 1000);
+        updateEventCountdown();
+    }
+
+    // Like functionality
+    var likeButton = document.querySelector('.btn-like');
+    if (likeButton) {
+        likeButton.addEventListener('click', function() {
+            var eventId = this.getAttribute('data-event-id');
+            var isLiked = this.classList.contains('liked');
+            var action = isLiked ? 'unlike' : 'like';
+
+            // For now, just toggle the UI - in real app, this would call your Django view
+            if (action === 'like') {
+                this.classList.add('liked');
+                this.innerHTML = '<i class="fas fa-heart"></i> Liked';
+                this.classList.remove('btn-outline-danger');
+                this.classList.add('btn-danger');
+            } else {
+                this.classList.remove('liked');
+                this.innerHTML = '<i class="fas fa-heart"></i> Like Event';
+                this.classList.remove('btn-danger');
+                this.classList.add('btn-outline-danger');
+            }
+        });
+    }
+
+    // Share functionality
+    var shareButton = document.querySelector('.btn-share');
+    if (shareButton) {
+        shareButton.addEventListener('click', function() {
+            $('#shareModal').modal('show');
+        });
+    }
+
+    // Share option handlers
+    var shareOptions = document.querySelectorAll('.share-option');
+    shareOptions.forEach(function(option) {
+        option.addEventListener('click', function() {
+            var shareType = this.getAttribute('data-type');
+            alert('Event shared via ' + shareType + '!');
+            $('#shareModal').modal('hide');
+            
+            if (shareType === 'link') {
+                // Copy event link to clipboard
+                navigator.clipboard.writeText(window.location.href);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

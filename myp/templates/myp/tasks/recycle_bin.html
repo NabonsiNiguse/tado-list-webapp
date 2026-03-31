@@ -1,0 +1,209 @@
+{% extends 'myp/base.html' %}
+{% load static custom_filters %}
+
+
+{% block title %}Recycle Bin - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Recycle Bin</h1>
+    <form method="POST" action="{% url 'empty_recycle_bin' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="d-none d-sm-inline-block btn btn-sm btn-danger shadow-sm" onclick="return confirm('Are you sure you want to permanently delete all completed tasks? This action cannot be undone.')">
+            <i class="fas fa-trash fa-sm text-white-50"></i> Empty Recycle Bin
+        </button>
+    </form>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Completed Tasks</h6>
+        <div class="dropdown no-arrow">
+            <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                <a class="dropdown-item" href="{% url 'task_list' %}">View Active Tasks</a>
+                <a class="dropdown-item" href="{% url 'my_tasks' %}">View My Tasks</a>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item" href="#">Export Data</a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Priority</th>
+                        <th>Completed On</th>
+                        <th>Assigned To</th>
+                        <th>Rating</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in completed_tasks %}
+                    <tr>
+                        <td>
+                            {{ task.title }}
+                            {% if task.description %}
+                            <br><small class="text-muted">{{ task.description|truncatewords:5 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge badge-{% if task.priority == 'urgent' %}danger{% elif task.priority == 'high' %}warning{% elif task.priority == 'medium' %}info{% else %}success{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ task.updated_at|date:"M d, Y" }}
+                        </td>
+                        <td>
+                            {% if task.assigned_to.all %}
+                                {% for user in task.assigned_to.all %}
+                                <span class="badge badge-light">{{ user.username }}</span>
+                                {% endfor %}
+                            {% else %}
+                                Not assigned
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if task.avg_rating %}
+                            <div class="d-flex align-items-center">
+                                <div class="text-warning mr-1">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= task.avg_rating|floatformat:0 %}
+                                        <i class="fas fa-star"></i>
+                                        {% else %}
+                                        <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <small>({{ task.rating_count }})</small>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">No ratings</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <form method="POST" action="{% url 'toggle_task' task.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-undo"></i> Restore
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'delete_task' task.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to permanently delete this task? This action cannot be undone.')">
+                                        <i class="fas fa-trash"></i> Delete Permanently
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <div class="py-5">
+                                <i class="fas fa-trash fa-3x text-gray-300"></i>
+                                <h5 class="text-gray-500 mt-3">Recycle Bin is Empty</h5>
+                                <p class="text-gray-500">Completed tasks will appear here</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Statistics -->
+        {% if completed_tasks %}
+        <div class="row mt-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Total Completed</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">{{ completed_tasks|length }}</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    This Week</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                    {% now "W" as current_week %}
+                                    {{ completed_tasks|length }}
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-calendar-week fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    Avg. Rating</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                    {% with rated_tasks=completed_tasks|filter_has_ratings %}
+                                    {% if rated_tasks %}
+                                        {{ rated_tasks|avg_rating|floatformat:1 }}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                    {% endwith %}
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-star fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Space Saved</div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                    {{ completed_tasks|length|multiply:0.5 }}MB
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-database fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

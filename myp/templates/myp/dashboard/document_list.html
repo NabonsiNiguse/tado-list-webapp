@@ -1,0 +1,219 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — To-Do{% endblock %}
+
+{% block content %}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+
+    <!-- ========== Sidebar ========== -->
+    {% include 'myp/dashboard/partials/sidebar.html' %}
+
+    <!-- ========== Main Content ========== -->
+    <div class="main-content flex-grow-1 p-3">
+         
+        <!-- ========== Header ========== -->
+        {% include 'myp/dashboard/partials/header.html' %}
+
+        <!-- ========== Today's Summary Cards ========== -->
+        <div class="row g-3 mt-3">
+            <!-- Tasks Due Today -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dash-card hover-scale text-center p-3">
+                    <i class="fas fa-calendar-day display-6 text-info mb-2"></i>
+                    <h5>{{ tasks_due_today }}</h5>
+                    <small>Tasks Due Today</small>
+                </div>
+            </div>
+            
+            <!-- Completed Tasks Today -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dash-card hover-scale text-center p-3">
+                    <i class="fas fa-check-circle display-6 text-success mb-2"></i>
+                    <h5>{{ completed_today }}</h5>
+                    <small>Completed Today</small>
+                </div>
+            </div>
+            
+            <!-- Pending Tasks -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dash-card hover-scale text-center p-3">
+                    <i class="fas fa-hourglass-half display-6 text-warning mb-2"></i>
+                    <h5>{{ pending_tasks }}</h5>
+                    <small>Pending Tasks</small>
+                </div>
+            </div>
+            
+            <!-- Urgent Tasks -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="card dash-card hover-scale text-center p-3">
+                    <i class="fas fa-exclamation-triangle display-6 text-danger mb-2"></i>
+                    <h5>{{ urgent_tasks }}</h5>
+                    <small>Urgent Tasks</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Quick Actions Panel ========== -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <h4>Quick Actions</h4>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'myp:add_task' %}" class="quick-action-btn">
+                        <div class="card text-center p-3 action-card">
+                            <i class="fas fa-plus-circle fa-2x text-primary mb-2"></i>
+                            <h6>Add Task</h6>
+                        </div>
+                    </a>
+                    <a href="{% url 'myp:create_event' %}" class="quick-action-btn">
+                        <div class="card text-center p-3 action-card">
+                            <i class="fas fa-calendar-plus fa-2x text-info mb-2"></i>
+                            <h6>Create Event</h6>
+                        </div>
+                    </a>
+                    <a href="{% url 'myp:upload_file' %}" class="quick-action-btn">
+                        <div class="card text-center p-3 action-card">
+                            <i class="fas fa-file-upload fa-2x text-success mb-2"></i>
+                            <h6>Upload File</h6>
+                        </div>
+                    </a>
+                    <a href="{% url 'myp:live_stream' %}" class="quick-action-btn">
+                        <div class="card text-center p-3 action-card">
+                            <i class="fas fa-video fa-2x text-danger mb-2"></i>
+                            <h6>Start Live Stream</h6>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Performance Graph ========== -->
+        <div class="row mt-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Task Completion Trend</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="performanceChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ========== Upcoming Deadlines ========== -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Upcoming Deadlines</h5>
+                        <a href="{% url 'myp:calendar' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {% for deadline in upcoming_deadlines|slice:":5" %}
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <h6 class="mb-1">{{ deadline.title }}</h6>
+                                    <small class="text-muted">{{ deadline.due_date|date:"M d" }}</small>
+                                </div>
+                                <small class="text-muted">{{ deadline.project.name }}</small>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item text-center text-muted py-4">
+                                No upcoming deadlines
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Team Activity Feed ========== -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Team Activity</h5>
+                        <a href="{% url 'myp:activity' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {% for activity in team_activities|slice:":6" %}
+                            <li class="list-group-item">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ activity.user.profile.image.url|default:'{% static 'images/default-avatar.png' %}' }}" 
+                                         class="rounded-circle me-3" width="32" height="32" alt="{{ activity.user.username }}">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-0">{{ activity.user.get_full_name }}</h6>
+                                        <small class="text-muted">{{ activity.action }} • {{ activity.timestamp|timesince }} ago</small>
+                                    </div>
+                                    {% if activity.type == 'task' %}
+                                    <span class="badge bg-info">Task</span>
+                                    {% elif activity.type == 'event' %}
+                                    <span class="badge bg-success">Event</span>
+                                    {% elif activity.type == 'message' %}
+                                    <span class="badge bg-primary">Chat</span>
+                                    {% endif %}
+                                </div>
+                            </li>
+                            {% empty %}
+                            <li class="list-group-item text-center text-muted py-4">
+                                No recent activity
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Projects List Section ========== -->
+        <div class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Your Projects</h4>
+                <a href="{% url 'myp:create_project' %}" class="btn btn-primary btn-sm">New Project</a>
+            </div>
+            <div class="row">
+                {% for project in projects %}
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ project.name }}</h5>
+                            <p class="card-text text-muted small">{{ project.description|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-{{ project.get_priority_class }}">{{ project.get_priority_display }}</span>
+                                <small class="text-muted">Due: {{ project.deadline|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white d-flex justify-content-between">
+                            <small class="text-muted">
+                                <i class="fas fa-users me-1"></i> {{ project.members.count }} members
+                            </small>
+                            <a href="{% url 'myp:project_detail' project.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-folder-open fa-3x mb-3"></i>
+                        <p>You have no projects yet.</p>
+                        <a href="{% url 'myp:create_project' %}" class="btn btn-primary">Create Your First Project</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div> <!-- /.main-content -->
+
+    <!-- ========== Footer (Sticky) ========== -->
+    {% include 'myp/dashboard/partials/dashboard_scripts.html' %}
+    {% include 'myp/dashboard/partials/dashboard_styles.html' %}
+    {% include 'myp/dashboard/partials/footer.html' %}
+
+</div> <!-- /#page-wrapper -->
+
+<!-- Performance Chart Script -->
+
+{% endblock %}

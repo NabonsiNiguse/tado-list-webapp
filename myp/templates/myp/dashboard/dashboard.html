@@ -1,0 +1,81 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — To-Do{% endblock %}
+
+{% block content %}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+
+    <!-- Sidebar -->
+    {% include 'myp/dashboard/partials/sidebar.html' %}
+
+    <!-- Main Content -->
+    <div class="main-content flex-grow-1">
+         
+        <!-- Header -->
+        {% include 'myp/dashboard/partials/header.html' %}
+
+        <div class="container-fluid py-3">
+  <div class="row g-3 mb-4">
+    {% for stat in task_stats %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm border-0 rounded-3 text-center py-4 h-100">
+          <div class="icon-circle {{ stat.bg_class }} bg-opacity-10 {{ stat.text_class }} mb-3">
+            <i class="{{ stat.icon }} fs-1"></i>
+          </div>
+          <h3 class="fw-bold mb-0">{{ stat.value }}</h3>
+          <span class="text-muted">{{ stat.label }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+           <div class="row mb-4">
+    <div class="col-12">
+        <h4 class="mb-3"><i class="bi bi-lightning me-2"></i>Quick Actions</h4>
+        <div class="d-flex flex-wrap gap-3">
+            <a href="{% url 'add_task' %}" class="btn btn-outline-primary btn-lg d-flex align-items-center gap-2">
+                <i class="bi bi-plus-circle"></i> Add Task
+            </a>
+            <a href="{% url 'create_events' %}" class="btn btn-outline-info btn-lg d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-plus"></i> Create Event
+            </a>
+            <a href="{% url 'file_upload' %}" class="btn btn-outline-success btn-lg d-flex align-items-center gap-2">
+                <i class="bi bi-cloud-upload"></i> Upload File
+            </a>
+            <a href="{% url 'live_stream' %}" class="btn btn-outline-danger btn-lg d-flex align-items-center gap-2">
+                <i class="bi bi-camera-video"></i> Start Live Stream
+            </a>
+        </div>
+    </div>
+</div>
+
+
+            <!-- === Performance Graph === -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-white">
+                            <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Performance Overview</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="performanceChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div> <!-- /.main-content -->
+
+    <!-- Footer -->
+    {% include 'myp/dashboard/partials/footer.html' %}
+
+    <!-- Extra CSS & JS -->
+    {% include 'myp/dashboard/partials/dashboard_styles.html' %}
+    {% include 'myp/dashboard/partials/dashboard_scripts.html' %}
+</div>
+{% endblock %}

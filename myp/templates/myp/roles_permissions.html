@@ -1,0 +1,370 @@
+{% extends "myp/base.html" %}
+
+{% block title %}Roles & Permissions | Task Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Roles & Permissions</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRoleModal">
+            <i class="fas fa-plus me-2"></i>Add Role
+        </button>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Role Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Total Roles</span>
+                        <span class="badge bg-primary rounded-pill">{{ roles|length }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Default Roles</span>
+                        <span class="badge bg-info rounded-pill">{{ default_roles }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Custom Roles</span>
+                        <span class="badge bg-success rounded-pill">{{ custom_roles }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Users with Roles</span>
+                        <span class="badge bg-warning rounded-pill">{{ users_with_roles }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">Permission Categories</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="#" class="list-group-item list-group-item-action active">
+                            <i class="fas fa-tasks me-2"></i>Task Management
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-users me-2"></i>Team Management
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-folder me-2"></i>Project Management
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-cog me-2"></i>System Settings
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar me-2"></i>Reports & Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <ul class="nav nav-tabs card-header-tabs" id="rolesTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="roles-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#roles" type="button" role="tab" aria-controls="roles" 
+                                    aria-selected="true">Roles</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="permissions-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#permissions" type="button" role="tab" aria-controls="permissions" 
+                                    aria-selected="false">Permissions</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="assignment-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#assignment" type="button" role="tab" aria-controls="assignment" 
+                                    aria-selected="false">Role Assignment</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content" id="rolesTabsContent">
+                        <!-- Roles Tab -->
+                        <div class="tab-pane fade show active" id="roles" role="tabpanel" aria-labelledby="roles-tab">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Role Name</th>
+                                            <th>Users</th>
+                                            <th>Permissions</th>
+                                            <th>Type</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for role in roles %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="bg-{{ role.color }} text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                                             style="width: 36px; height: 36px;">
+                                                            <i class="fas fa-{{ role.icon }}"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-3">
+                                                        <h6 class="mb-0">{{ role.name }}</h6>
+                                                        <small class="text-muted">{{ role.description }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary rounded-pill">{{ role.user_count }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info rounded-pill">{{ role.permission_count }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ role.type_color }}">{{ role.type }}</span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                            data-bs-toggle="tooltip" title="Edit Role">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    {% if role.deletable %}
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                            data-bs-toggle="tooltip" title="Delete Role">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">
+                                                <div class="py-5">
+                                                    <i class="fas fa-shield-alt fa-3x text-muted mb-3"></i>
+                                                    <h5 class="text-muted">No roles defined</h5>
+                                                    <p class="text-muted">Get started by creating your first role.</p>
+                                                    <button class="btn btn-primary mt-2" data-bs-toggle="modal" 
+                                                            data-bs-target="#addRoleModal">
+                                                        <i class="fas fa-plus me-2"></i>Create Role
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Permissions Tab -->
+                        <div class="tab-pane fade" id="permissions" role="tabpanel" aria-labelledby="permissions-tab">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0">Permission Management</h5>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i>Add Permission
+                                </button>
+                            </div>
+
+                            <div class="accordion" id="permissionsAccordion">
+                                {% for category in permission_categories %}
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" 
+                                                type="button" data-bs-toggle="collapse" 
+                                                data-bs-target="#collapse{{ forloop.counter }}" 
+                                                aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" 
+                                                aria-controls="collapse{{ forloop.counter }}">
+                                            <i class="fas fa-{{ category.icon }} me-2"></i>{{ category.name }}
+                                        </button>
+                                    </h2>
+                                    <div id="collapse{{ forloop.counter }}" 
+                                         class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" 
+                                         aria-labelledby="heading{{ forloop.counter }}" 
+                                         data-bs-parent="#permissionsAccordion">
+                                        <div class="accordion-body">
+                                            <div class="row">
+                                                {% for permission in category.permissions %}
+                                                <div class="col-md-6 mb-3">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" 
+                                                               id="permission{{ permission.id }}" 
+                                                               {% if permission.enabled %}checked{% endif %}>
+                                                        <label class="form-check-label" for="permission{{ permission.id }}">
+                                                            {{ permission.name }}
+                                                        </label>
+                                                        <small class="d-block text-muted">{{ permission.description }}</small>
+                                                    </div>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Role Assignment Tab -->
+                        <div class="tab-pane fade" id="assignment" role="tabpanel" aria-labelledby="assignment-tab">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0">Role Assignment</h5>
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-sync-alt me-1"></i>Bulk Assign
+                                </button>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Current Role</th>
+                                            <th>Assigned On</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for assignment in role_assignments %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="https://ui-avatars.com/api/?name={{ assignment.user }}&background=random&size=40" 
+                                                         alt="{{ assignment.user }}" class="rounded-circle me-3" width="40" height="40">
+                                                    <div>
+                                                        <h6 class="mb-0">{{ assignment.user }}</h6>
+                                                        <small class="text-muted">{{ assignment.email }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ assignment.role_color }}">{{ assignment.role }}</span>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ assignment.assigned_on|date:"M d, Y" }}</small>
+                                            </td>
+                                            <td>
+                                                <select class="form-select form-select-sm" style="width: 150px;">
+                                                    <option selected>Change Role</option>
+                                                    <option value="admin">Administrator</option>
+                                                    <option value="manager">Manager</option>
+                                                    <option value="member">Member</option>
+                                                    <option value="guest">Guest</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="4" class="text-center py-4">
+                                                <div class="py-5">
+                                                    <i class="fas fa-user-shield fa-3x text-muted mb-3"></i>
+                                                    <h5 class="text-muted">No role assignments</h5>
+                                                    <p class="text-muted">Users will appear here once roles are assigned.</p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Role Modal -->
+<div class="modal fade" id="addRoleModal" tabindex="-1" aria-labelledby="addRoleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addRoleModalLabel">Create New Role</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="roleName" class="form-label">Role Name</label>
+                                <input type="text" class="form-control" id="roleName" 
+                                       placeholder="Enter role name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="roleType" class="form-label">Role Type</label>
+                                <select class="form-select" id="roleType">
+                                    <option value="default">Default</option>
+                                    <option value="custom" selected>Custom</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="roleDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="roleDescription" rows="2" 
+                                  placeholder="Describe the purpose of this role"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Permissions</label>
+                        <div class="border rounded p-3">
+                            <div class="row">
+                                {% for category in permission_categories %}
+                                <div class="col-md-6 mb-3">
+                                    <h6 class="mb-2"><i class="fas fa-{{ category.icon }} me-1"></i>{{ category.name }}</h6>
+                                    {% for permission in category.permissions|slice:":3" %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="perm{{ forloop.parentloop.counter }}{{ forloop.counter }}">
+                                        <label class="form-check-label" for="perm{{ forloop.parentloop.counter }}{{ forloop.counter }}">
+                                            {{ permission.name }}
+                                        </label>
+                                    </div>
+                                    {% endfor %}
+                                    {% if category.permissions|length > 3 %}
+                                    <div class="mt-2">
+                                        <a href="#" class="small">View all {{ category.permissions|length }} permissions</a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Create Role</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Initialize accordions
+    const accordions = document.querySelectorAll('.accordion-button');
+    accordions.forEach(accordion => {
+        accordion.addEventListener('click', function() {
+            this.querySelector('i').classList.toggle('fa-rotate-90');
+        });
+    });
+});
+</script>
+{% endblock %}

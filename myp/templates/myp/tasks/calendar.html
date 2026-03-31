@@ -1,0 +1,184 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Calendar - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Task Calendar</h1>
+    <div>
+        <a href="{% url 'add_task' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50"></i> Add New Task
+        </a>
+        <a href="{% url 'event_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-info shadow-sm">
+            <i class="fas fa-calendar-plus fa-sm text-white-50"></i> Create Event
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-3">
+        <!-- Filters -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
+            </div>
+            <div class="card-body">
+                {% for priority, label in priorities %}
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" value="" id="filter-{{ priority }}" checked>
+                    <label class="form-check-label" for="filter-{{ priority }}">
+                        <span class="badge badge-{% if priority == 'urgent' %}danger{% elif priority == 'high' %}warning{% elif priority == 'medium' %}info{% else %}success{% endif %}">{{ label }}</span> Priority Tasks
+                    </label>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" value="" id="filter-completed" checked>
+                    <label class="form-check-label" for="filter-completed">Completed Tasks</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" value="" id="filter-pending" checked>
+                    <label class="form-check-label" for="filter-pending">Pending Tasks</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Deadlines -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Upcoming Deadlines</h6>
+            </div>
+            <div class="card-body">
+                {% for task in tasks_json|slice:5 %}
+                <div class="mb-3">
+                    <div class="text-xs font-weight-bold text-uppercase text-primary">{{ task.due_date }}</div>
+                    <div class="h6 mb-0">{{ task.title }}</div>
+                    <div class="text-xs">
+                        <span class="badge badge-{% if task.priority == 'urgent' %}danger{% elif task.priority == 'high' %}warning{% elif task.priority == 'medium' %}info{% else %}success{% endif %}">
+                            {{ task.priority|title }}
+                        </span>
+                    </div>
+                </div>
+                {% if not forloop.last %}<hr>{% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Calendar</h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                        <a class="dropdown-item" href="#" id="view-month">Month View</a>
+                        <a class="dropdown-item" href="#" id="view-week">Week View</a>
+                        <a class="dropdown-item" href="#" id="view-day">Day View</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">Print</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<style>
+#calendar { background-color: #fff; border-radius: 0.35rem; padding: 1rem; }
+.fc-event { border-radius: 4px; font-size: 0.85rem; cursor: pointer; }
+.fc-event.urgent { background-color: #e74a3b; border-color: #e74a3b; }
+.fc-event.high { background-color: #f6c23e; border-color: #f6c23e; color: #000; }
+.fc-event.medium { background-color: #36b9cc; border-color: #36b9cc; }
+.fc-event.low { background-color: #1cc88a; border-color: #1cc88a; }
+.fc-event.completed { background-color: #858796; border-color: #858796; text-decoration: line-through; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tasks = JSON.parse('{{ tasks_json|escapejs }}');
+    var calendarEl = document.getElementById('calendar');
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: { left: 'prev,next today', center: 'title', right: 'dayGridMonth,timeGridWeek,timeGridDay' },
+        events: tasks.map(function(task) {
+            return {
+                id: task.id,
+                title: task.title,
+                start: task.due_date,
+                url: task.link,
+                extendedProps: {
+                    priority: task.priority,
+                    status: task.is_completed ? 'completed' : 'pending',
+                    description: task.description || ''
+                },
+                className: task.priority + ' ' + (task.is_completed ? 'completed' : '')
+            };
+        }),
+        eventClick: function(info) { info.jsEvent.preventDefault(); if (info.event.url) window.location.href = info.event.url; },
+        eventDidMount: function(info) {
+            $(info.el).tooltip({
+                title: '<strong>' + info.event.title + '</strong><br>' +
+                       'Priority: ' + info.event.extendedProps.priority + '<br>' +
+                       'Status: ' + info.event.extendedProps.status + '<br>' +
+                       (info.event.extendedProps.description ? 'Description: ' + info.event.extendedProps.description : ''),
+                html: true, placement: 'top', trigger: 'hover'
+            });
+        }
+    });
+
+    calendar.render();
+
+    // View buttons
+    ['month', 'week', 'day'].forEach(function(view) {
+        document.getElementById('view-' + view).addEventListener('click', function(e) {
+            e.preventDefault();
+            var map = { month: 'dayGridMonth', week: 'timeGridWeek', day: 'timeGridDay' };
+            calendar.changeView(map[view]);
+        });
+    });
+
+    // Filters
+    var filters = document.querySelectorAll('input[type="checkbox"]');
+    filters.forEach(function(filter) {
+        filter.addEventListener('change', function() {
+            var filterType = this.id.replace('filter-', '');
+            var isChecked = this.checked;
+            calendar.getEvents().forEach(e => e.remove());
+
+            tasks.forEach(function(task) {
+                var match = true;
+                if (filterType === 'completed' && !task.is_completed) match = false;
+                if (filterType === 'pending' && task.is_completed) match = false;
+                if (['urgent','high','medium','low'].includes(filterType) && task.priority !== filterType) match = false;
+                if (match) calendar.addEvent({
+                    id: task.id,
+                    title: task.title,
+                    start: task.due_date,
+                    url: task.link,
+                    extendedProps: {
+                        priority: task.priority,
+                        status: task.is_completed ? 'completed' : 'pending',
+                        description: task.description || ''
+                    },
+                    className: task.priority + ' ' + (task.is_completed ? 'completed' : '')
+                });
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

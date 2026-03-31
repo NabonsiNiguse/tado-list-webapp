@@ -1,0 +1,275 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Profile - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Profile</h1>
+    <a href="{% url 'settings_view' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-cog fa-sm text-white-50"></i> Edit Settings
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-body text-center">
+                <img class="img-profile rounded-circle mb-3" src="https://ui-avatars.com/api/?name={{ user.username }}&background=4e73df&color=fff&size=128" width="128" height="128">
+                <h4 class="font-weight-bold">{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-muted">@{{ user.username }}</p>
+                <p class="mb-3">
+                    <span class="badge badge-primary">Member since {{ user.date_joined|date:"M Y" }}</span>
+                </p>
+                
+                <div class="row text-center mt-4">
+                    <div class="col-6">
+                        <div class="h5 font-weight-bold text-primary">{{ stats.completed_tasks }}</div>
+                        <div class="text-xs text-uppercase text-muted">Tasks Completed</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h5 font-weight-bold text-info">{{ stats.pending_tasks }}</div>
+                        <div class="text-xs text-uppercase text-muted">Tasks Pending</div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mt-3">
+                    <a href="#" class="btn btn-primary btn-circle mx-1">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="btn btn-info btn-circle mx-1">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="btn btn-danger btn-circle mx-1">
+                        <i class="fab fa-google"></i>
+                    </a>
+                    <a href="#" class="btn btn-dark btn-circle mx-1">
+                        <i class="fab fa-github"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Skills</h6>
+            </div>
+            <div class="card-body">
+                <span class="badge badge-primary mb-1">Project Management</span>
+                <span class="badge badge-primary mb-1">Team Collaboration</span>
+                <span class="badge badge-primary mb-1">Task Planning</span>
+                <span class="badge badge-primary mb-1">Communication</span>
+                <span class="badge badge-primary mb-1">Problem Solving</span>
+                
+                <hr>
+                <button class="btn btn-sm btn-outline-primary btn-block">Add Skill</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Personal Information</h6>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                    <i class="fas fa-edit fa-sm"></i> Edit
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <p class="mb-0 font-weight-bold">Full Name</p>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.get_full_name|default:"Not provided" }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <p class="mb-0 font-weight-bold">Email</p>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <p class="mb-0 font-weight-bold">Phone</p>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">Not provided</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <p class="mb-0 font-weight-bold">Address</p>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">Not provided</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <p class="mb-0 font-weight-bold">Member Since</p>
+                    </div>
+                    <div class="col-sm-9">
+                        <p class="text-muted mb-0">{{ user.date_joined|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Performance Rating</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="display-4 font-weight-bold text-primary">{{ stats.avg_rating }}/5</div>
+                        <div class="text-warning mb-3">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= stats.avg_rating %}
+                                <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="text-muted">Based on task ratings from team members</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Activity This Week</h6>
+                    </div>
+                    <div class="card-body">
+                        <h4 class="small font-weight-bold">Task Completion <span class="float-right">80%</span></h4>
+                        <div class="progress mb-4">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 80%" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        
+                        <h4 class="small font-weight-bold">On Time Delivery <span class="float-right">65%</span></h4>
+                        <div class="progress mb-4">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 65%" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        
+                        <h4 class="small font-weight-bold">Team Collaboration <span class="float-right">90%</span></h4>
+                        <div class="progress mb-4">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: 90%" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Recent Activity</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-circle bg-primary mr-3">
+                            <i class="fas fa-tasks text-white"></i>
+                        </div>
+                        <div>
+                            <div class="small text-gray-500">December 12, 2023</div>
+                            <span>Completed task "Update project documentation"</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-circle bg-success mr-3">
+                            <i class="fas fa-check text-white"></i>
+                        </div>
+                        <div>
+                            <div class="small text-gray-500">December 11, 2023</div>
+                            <span>Rated a task from John Doe with 5 stars</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-circle bg-info mr-3">
+                            <i class="fas fa-comment text-white"></i>
+                        </div>
+                        <div>
+                            <div class="small text-gray-500">December 10, 2023</div>
+                            <span>Commented on "Team Meeting Notes"</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="icon-circle bg-warning mr-3">
+                            <i class="fas fa-calendar text-white"></i>
+                        </div>
+                        <div>
+                            <div class="small text-gray-500">December 9, 2023</div>
+                            <span>Created a new event "Quarterly Review"</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <a href="#" class="btn btn-sm btn-primary">View All Activity</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" class="form-control" id="firstName" value="{{ user.first_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" class="form-control" id="lastName" value="{{ user.last_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" class="form-control" id="email" value="{{ user.email }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" class="form-control" id="phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address</label>
+                        <textarea class="form-control" id="address" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="bio">Bio</label>
+                        <textarea class="form-control" id="bio" rows="3" placeholder="Tell us about yourself"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

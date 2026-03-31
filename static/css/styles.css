@@ -1,0 +1,10 @@
+:root {
+  --complete-bg: #e9f7ef;
+  --incomplete-bg: #e7f0ff;
+}
+body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+.task-item.task-complete { background: var(--complete-bg); border-left: 4px solid #28a745; transition: background .3s ease; }
+.task-item.task-open { background: var(--incomplete-bg); border-left: 4px solid #0d6efd; transition: background .3s ease; }
+.task-item:hover { filter: brightness(0.98); }
+.toggle-btn { min-width: 2.25rem; }
+.toast { opacity: .97; }

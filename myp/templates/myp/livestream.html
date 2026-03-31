@@ -1,0 +1,413 @@
+{% extends 'myp/base.html' %}
+{% load static %}
+
+{% block title %}Live Events - TaskFlow{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #4e73df;
+        --secondary: #1cc88a;
+        --accent: #f6c23e;
+        --danger: #e74a3b;
+        --dark: #5a5c69;
+        --light: #f8f9fc;
+    }
+
+    .event-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .event-status-badge {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        z-index: 10;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 20px;
+    }
+
+    .status-live {
+        background: var(--danger);
+        color: white;
+        animation: pulse 2s infinite;
+    }
+
+    .status-scheduled {
+        background: var(--accent);
+        color: #000;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.7; }
+        50% { opacity: 1; }
+        100% { opacity: 0.7; }
+    }
+
+    .event-thumbnail {
+        height: 200px;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .event-thumbnail iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .event-host {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .host-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+
+    .event-stats {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .stat {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.9rem;
+        color: var(--dark);
+    }
+
+    .countdown-timer {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: var(--primary);
+        text-align: center;
+        padding: 10px;
+        background: rgba(78, 115, 223, 0.1);
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+
+    .interaction-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-like {
+        transition: all 0.3s ease;
+    }
+
+    .btn-like.liked {
+        background: var(--danger);
+        color: white;
+    }
+
+    .category-filter {
+        margin-bottom: 30px;
+    }
+
+    .category-btn {
+        margin: 0 5px 10px 0;
+        border-radius: 20px;
+        padding: 5px 15px;
+    }
+
+    .category-btn.active {
+        background: var(--primary);
+        color: white;
+    }
+
+    .featured-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: var(--secondary);
+        color: white;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    .tags {
+        margin-top: 10px;
+    }
+
+    .tag {
+        display: inline-block;
+        background: rgba(78, 115, 223, 0.1);
+        color: var(--primary);
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Live Events</h1>
+    <div>
+        <span class="badge badge-primary">{{ live_events|length }} events</span>
+        <a href="{% url 'create_events' %}" class="btn btn-primary btn-sm ml-2">
+    <i class="fas fa-plus"></i> Create Event
+</a>
+    </div>
+</div>
+
+<!-- Category Filter -->
+<div class="category-filter">
+    <h6 class="text-gray-700 mb-3">Filter by Category:</h6>
+    <div>
+        {% for category in categories %}
+            <a href="?category={{ category }}" 
+               class="btn btn-sm btn-outline-primary category-btn {% if active_category == category %}active{% endif %}">
+                {{ category }}
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Events Grid -->
+<div class="row">
+    {% for event in live_events %}
+        {% if active_category == 'All' or event.category == active_category %}
+        <div class="col-lg-6 col-xl-4">
+            <div class="card event-card shadow">
+                {% if event.is_featured %}
+                <div class="featured-badge">
+                    <i class="fas fa-star"></i> Featured
+                </div>
+                {% endif %}
+                
+                <div class="event-thumbnail">
+                    <span class="event-status-badge {% if event.status == 'Live' %}status-live{% else %}status-scheduled{% endif %}">
+                        <i class="fas fa-circle"></i> {{ event.status }}
+                    </span>
+                    <iframe src="{{ event.link }}" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="card-body">
+                    <div class="event-host">
+                        <img src="{{ event.host.avatar }}" alt="{{ event.host.name }}" class="host-avatar">
+                        <div>
+                            <div class="text-sm font-weight-bold">{{ event.host.name }}</div>
+                            <div class="text-xs text-muted">Host</div>
+                        </div>
+                    </div>
+
+                    <h5 class="card-title">{{ event.title }}</h5>
+                    <p class="card-text text-muted">{{ event.description }}</p>
+
+                    <div class="tags">
+                        {% for tag in event.tags %}
+                            <span class="tag">#{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+
+                    {% if event.status == 'Scheduled' %}
+                    <div class="countdown-timer" data-start-time="{{ event.start_time|date:'c' }}">
+                        Starts in: <span class="countdown">00:00:00</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="event-stats">
+                        <div class="stat">
+                            <i class="fas fa-eye text-primary"></i>
+                            <span>{{ event.viewers }} viewers</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-heart text-danger"></i>
+                            <span>{{ event.likes }} likes</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-clock text-warning"></i>
+                            <span>{{ event.start_time|timeuntil }}</span>
+                        </div>
+                    </div>
+
+                    <div class="interaction-buttons">
+                        <button class="btn btn-sm btn-like {% if event.id in user_liked_events %}liked{% else %}btn-outline-danger{% endif %}" 
+                                data-event-id="{{ event.id }}">
+                            <i class="fas fa-heart"></i>
+                            <span>{% if event.id in user_liked_events %}Liked{% else %}Like{% endif %}</span>
+                        </button>
+                        
+                        <button class="btn btn-sm btn-outline-primary btn-share" data-event-id="{{ event.id }}">
+                            <i class="fas fa-share"></i> Share
+                        </button>
+                        
+                        <a href="{% url 'event_detail' event.id %}" class="btn btn-sm btn-primary ml-auto">
+                            <i class="fas fa-play"></i> Join
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-calendar-times fa-3x text-gray-300 mb-3"></i>
+            <h4 class="text-gray-500">No events found</h4>
+            <p class="text-gray-400">There are no {{ active_category|lower }} events scheduled at the moment.</p>
+            <button class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create First Event
+            </button>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Share Event</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="share-options">
+                    <button class="btn btn-outline-primary btn-block mb-2 share-option" data-type="link">
+                        <i class="fas fa-link"></i> Copy Link
+                    </button>
+                    <button class="btn btn-outline-primary btn-block mb-2 share-option" data-type="email">
+                        <i class="fas fa-envelope"></i> Send Email
+                    </button>
+                    <button class="btn btn-outline-primary btn-block share-option" data-type="message">
+                        <i class="fas fa-comment"></i> Send Message
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Countdown timers
+        function updateCountdowns() {
+            document.querySelectorAll('.countdown-timer').forEach(timer => {
+                const startTime = new Date(timer.dataset.startTime).getTime();
+                const now = new Date().getTime();
+                const distance = startTime - now;
+
+                if (distance < 0) {
+                    timer.innerHTML = 'Event started!';
+                    timer.classList.add('text-success');
+                } else {
+                    const hours = Math.floor(distance / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    
+                    timer.querySelector('.countdown').textContent = 
+                        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            });
+        }
+
+        setInterval(updateCountdowns, 1000);
+        updateCountdowns();
+
+        // Like functionality
+        document.querySelectorAll('.btn-like').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const eventId = this.dataset.eventId;
+                const isLiked = this.classList.contains('liked');
+                const action = isLiked ? 'unlike' : 'like';
+
+                fetch('{% url "like_event" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        event_id: eventId,
+                        action: action
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        if (action === 'like') {
+                            this.classList.add('liked');
+                            this.innerHTML = '<i class="fas fa-heart"></i> Liked';
+                            this.classList.remove('btn-outline-danger');
+                        } else {
+                            this.classList.remove('liked');
+                            this.innerHTML = '<i class="fas fa-heart"></i> Like';
+                            this.classList.add('btn-outline-danger');
+                        }
+                    }
+                });
+            });
+        });
+
+        // Share functionality
+        let currentEventId;
+        document.querySelectorAll('.btn-share').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentEventId = this.dataset.eventId;
+                $('#shareModal').modal('show');
+            });
+        });
+
+        document.querySelectorAll('.share-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const shareType = this.dataset.type;
+                
+                fetch('{% url "share_event" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        event_id: currentEventId,
+                        share_type: shareType
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert(`Event shared via ${shareType}!`);
+                        $('#shareModal').modal('hide');
+                        
+                        if (shareType === 'link') {
+                            navigator.clipboard.writeText(window.location.origin + data.share_url);
+                        }
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endblock %}
